@@ -50,12 +50,12 @@ const cam2 = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHei
 scene.add(cam2);
 
 const mat = new THREE.MeshStandardMaterial({
-  color: new THREE.Color().setRGB(0.23, 0.0, 0.12, THREE.LinearSRGBColorSpace),
+  color: new THREE.Color(0.23, 0.0, 0.12),
   metalness: 0.0, roughness: 1.0, envMapIntensity: 0.12, side: THREE.DoubleSide
 });
 
 /* their light rig: lightOffset (-70.1, 39.1, 43.5) degrees at .37 */
-const key = new THREE.DirectionalLight(0xffffff, 1);
+const key = new THREE.DirectionalLight(0xffffff, 2.6);
 const off = new THREE.Vector3(-70.1, 39.1, 43.5);
 key.position.copy(off);
 scene.add(key);
