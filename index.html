@@ -117,7 +117,7 @@ main{position:relative;z-index:1}
 @keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}100%{transform:translate(0,0)}}
 
 .bgfx .bloom{position:absolute;inset:-3%;width:106%!important;height:106%!important;z-index:2;pointer-events:none;
-  filter:blur(13px) contrast(1.55) saturate(1.2) brightness(1.08);mix-blend-mode:screen;opacity:.5}
+  filter:blur(13px) contrast(1.55) saturate(1.2) brightness(1.08);mix-blend-mode:screen;opacity:.28}
 .bgfx .vig{position:absolute;inset:0;z-index:4;pointer-events:none;
   background:radial-gradient(118% 88% at 56% 44%, rgba(0,0,0,0) 40%, rgba(0,0,0,.26) 76%, rgba(0,0,0,.5) 100%)}
 .cap{position:absolute;bottom:9px;z-index:5;pointer-events:none;color:var(--dim2);font-family:var(--mono);
@@ -758,7 +758,7 @@ function initGL(){
   renderer.setSize(w, h, false);
   renderer.setClearColor(0x060708, 0);
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
+  renderer.toneMappingExposure = 1.62;
   glHost.appendChild(renderer.domElement);
 
   /* bloom: the frame copied into a quarter-size canvas, blurred and screened over by CSS.
@@ -798,8 +798,13 @@ function initGL(){
   spot.target.position.set(0, 0, 0);
   scene.add(spot); scene.add(spot.target);
 
+  /* a close white light so the polished ink throws a hot streak */
+  var hot = new T.PointLight(0xffffff, 330, 34, 2);
+  hot.position.set(1.7, 1.6, 3.4);
+  scene.add(hot);
+
   /* our identity: a lime rim so the ink edge reads */
-  var rim = new T.DirectionalLight(0xc9ff3d, 0.55);
+  var rim = new T.DirectionalLight(0xc9ff3d, 2.3);
   rim.position.set(-6, 3.5, -7);
   rim.target.position.set(0, 0, 0);
   scene.add(rim); scene.add(rim.target);
@@ -809,11 +814,13 @@ function initGL(){
   world.position.set(0.85, 0, 0);
   scene.add(world);
 
-  var body = new T.MeshStandardMaterial({
-    color: 0xa8e22e, metalness: 0.53, roughness: 0.44, envMapIntensity: 0, fog: false
+  var body = new T.MeshPhysicalMaterial({
+    color: 0x101013, metalness: 0.53, roughness: 0.44, envMapIntensity: 0,
+    clearcoat: 1, clearcoatRoughness: 0.1, fog: false
   });
   var limeEdge = new T.MeshStandardMaterial({
-    color: 0x1a1c14, metalness: 0.6, roughness: 0.42, envMapIntensity: 0, emissive: 0x1d2a05, fog: false
+    color: 0x8fbf1f, metalness: 0.2, roughness: 0.4, envMapIntensity: 0,
+    emissive: 0x243305, emissiveIntensity: 0.45, fog: false
   });
 
   /* a washer profile revolved into a smooth ring: outer radius r, hole at 0.72r, 0.2 thick */
@@ -848,6 +855,8 @@ function initGL(){
     var g = new T.Group();
     var mesh = new T.Mesh(ringGeo(c.r, mobile?72:150), body);
     g.add(mesh);
+    var edge = new T.Mesh(new T.TorusGeometry(c.r*0.995, 0.0045, mobile?6:10, mobile?80:170), limeEdge);
+    g.add(edge);
     g.rotation.z = Math.PI/2;
     g.position.set(c.x, 0.002, 0);
     g.rotation.x = c.s * TILT;
@@ -896,7 +905,7 @@ function initGL(){
     cam.position.y = ptr.y * 0.9 + Math.sin(clock * 0.073) * 0.22;
     cam.position.z = DIST + (DIST_HOLD - DIST) * push;
     cam.lookAt(0.32 + ptr.x * 0.5, ptr.y * 0.3, 0);
-    renderer.toneMappingExposure = 1.2 - push * 0.2;
+    renderer.toneMappingExposure = 1.62 - push * 0.24;
 
     world.rotation.z = -0.88 + Math.sin(clock * 0.16) * 0.02 + push * 0.2;
     world.rotation.y = -0.25 + Math.sin(clock * 0.11) * 0.02;
