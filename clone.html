@@ -33,6 +33,7 @@
    rewind 3s power4.out. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 const host = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
@@ -95,7 +96,11 @@ let holding = false, holdT = 0, camProgress = 0, elapsed = 0;
 let circles = [], baseTransforms = [];
 const clock = new THREE.Clock();
 
-new GLTFLoader().load('models/part1.glb', (gltf) => {
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
+loader.load('models/part1.glb', (gltf) => {
   const root = gltf.scene;
   root.updateWorldMatrix(true, true);
 
