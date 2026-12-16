@@ -940,6 +940,10 @@ function initGL(){
       TY += 0.10 * Math.sin(dp * 2 + 2.4);
     }
 
+    /* a phone is much narrower, so the same pose over-crops: pull back to keep the framing */
+    var ar = w / h;
+    if (ar < 1) R *= 1 + (1 - ar) * 0.62;
+
     R  *= 1 - 0.30 * holdMix;
     EL += 0.10 * holdMix;
 
