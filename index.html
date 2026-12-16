@@ -805,7 +805,7 @@ function initGL(){
 
   var body = new T.MeshPhysicalMaterial({
     color: 0x101013, metalness: 0.53, roughness: 0.44, envMapIntensity: 0,
-    clearcoat: 1, clearcoatRoughness: 0.1, fog: false
+    clearcoat: 1, clearcoatRoughness: 0.1, fog: false, side: T.DoubleSide
   });
   var limeEdge = new T.MeshStandardMaterial({
     color: 0x6f9418, metalness: 0.2, roughness: 0.4, envMapIntensity: 0,
@@ -872,6 +872,8 @@ function initGL(){
     new IntersectionObserver(function(es){ glVisible = es[0].isIntersecting; }, {rootMargin:'80px'}).observe(glHost);
   }
 
+  window.__mobK = [2.2,2.2,0.7,2.2,2.2,2.2,0.7,2.2,2.2,2.2];
+
   updateGL = function(dt){
     if (!glVisible) return;
     clock += dt;
@@ -904,24 +906,29 @@ function initGL(){
         new P(  5.0,  2.2, -26.0)
       ], true, 'catmullrom', 0.5);
     }
-    var path = window.__path;
     var mob = ar < 1;
-    /* on a phone the frame is a narrow vertical slice, so the same path swings from a wall
-       of geometry to empty space. the mobile camera lags further back along the travel and
-       keeps closer to the axis, which holds every leg at a readable size instead. */
+    var path = window.__path;
     var t0 = (sceneT / 30) % 1;
-    if (mob) t0 = (t0 - 0.032 + 1) % 1;
     var t1 = (t0 + 0.022) % 1;
     var pos = path.getPointAt(t0);
     var ahead = path.getPointAt(t1);
+    if (mob){
+      /* the phone frame is a narrow vertical slice of the same journey. pulling the camera
+         back along its own aim keeps the stage readable in the slice; the per-stage factor
+         is tuned so no stage is empty and none is filled wall to wall. */
+      var Kt = window.__mobK || null;
+      var kk = Kt ? (Kt[Math.min(9, Math.floor(t0 * 10))] || 1) : 1;
+      pos = new T.Vector3(ahead.x + (pos.x - ahead.x) * kk,
+                          ahead.y + (pos.y - ahead.y) * kk,
+                          ahead.z + (pos.z - ahead.z) * kk);
+    }
     var fovWant = mob ? 12.8 : FOV;
     if (cam.fov !== fovWant){ cam.fov = fovWant; cam.updateProjectionMatrix(); }
 
     ptr.x += (ptr.tx - ptr.x) * Math.min(1, 0.01 * (dt * 60));
     ptr.y += (ptr.ty - ptr.y) * Math.min(1, 0.01 * (dt * 60));
 
-    var lat = mob ? 0.55 : 1;
-    cam.position.set((pos.x * lat) + ptr.x * 0.35, (pos.y * lat) + ptr.y * 0.30, pos.z);
+    cam.position.set(pos.x + ptr.x * 0.35, pos.y + ptr.y * 0.30, pos.z);
     if (holdMix > 0.001){
       /* hold pushes toward the corridor axis, deeper into the space */
       cam.position.x *= 1 - 0.45 * holdMix;
@@ -939,7 +946,7 @@ function initGL(){
     var hz = cam.position.x * 0.30 + cam.position.z * 0.55;
     hot.position.set(hx, cam.position.y * 0.55 + 1.2, hz);
     if (cam.setViewOffset) cam.setViewOffset(w, h, w * (ar < 1 ? 0.07 : 0.30), h * (ar < 1 ? 0.11 : 0), w, h);
-    renderer.toneMappingExposure = 1.52 - holdMix * 0.14;
+    renderer.toneMappingExposure = (mob ? 1.68 : 1.52) - holdMix * 0.14;
 
     world.rotation.z = Math.sin(dp * 2) * 0.03;
 
