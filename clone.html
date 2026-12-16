@@ -114,14 +114,12 @@ loader.load('models/part1.glb', (gltf) => {
     }
   });
   if (camNode){
-    /* their runtime zeroes the camera parent's rotation every frame and reads the world
-       position, so the camera sits at the summed translations of the baked chain and
-       keeps an identity rotation. */
-    const p = new THREE.Vector3();
-    let n = camNode;
-    while (n){ p.add(n.position); n = n.parent; }
+    camNode.updateWorldMatrix(true, false);
+    const p = new THREE.Vector3(), q = new THREE.Quaternion();
+    camNode.getWorldPosition(p);
+    camNode.getWorldQuaternion(q);
     camera.position.copy(p);
-    camera.rotation.set(0, 0, 0);
+    camera.quaternion.copy(q);
   }
   camera.fov = 11.133;
   camera.updateProjectionMatrix();
