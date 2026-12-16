@@ -47,7 +47,8 @@ td.s{color:var(--dim)}
  th,td{padding-left:18px;padding-right:18px}
  th:nth-child(3),td:nth-child(3){display:none}
  .band{padding:12px 18px;flex-direction:column;align-items:flex-start;gap:6px}
- .band .big{font-size:20px}
+ .band .big{font-size:17px;letter-spacing:-.01em}
+ .band>div+div{margin-top:2px}
 }
 
 #intro{position:fixed;inset:0;z-index:99;background:var(--ink);pointer-events:none}
@@ -91,6 +92,20 @@ td.s{color:var(--dim)}
       <div class="mono" style="color:var(--dim)">one team, no handoff</div>
     </div>
   </div>
+
+    <table>
+      <thead><tr class="mono"><th style="width:34%">selected work</th><th style="width:40%">engagement</th><th>status</th></tr></thead>
+      <tbody>
+        <tr><td class="k">DTWO</td><td class="s">Product engineering and platform</td><td class="mono s">ongoing</td></tr>
+        <tr><td class="k">Al-Munayyar</td><td class="s">Brand system and web build</td><td class="mono s">delivered</td></tr>
+        <tr><td class="k">Hadouta</td><td class="s">Platform and product build</td><td class="mono s">delivered</td></tr>
+      </tbody>
+    </table>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--rule)">
+      <div style="padding:14px 28px;border-right:1px solid var(--rule)"><div class="mono" style="color:var(--dim)">studio</div><div style="margin-top:6px;font-size:13px">Cairo — working worldwide</div></div>
+      <div style="padding:14px 28px;border-right:1px solid var(--rule)"><div class="mono" style="color:var(--dim)">hours</div><div style="margin-top:6px;font-size:13px">Sun–Thu · UTC+2</div></div>
+      <div style="padding:14px 28px"><div class="mono" style="color:var(--dim)">reply</div><div style="margin-top:6px;font-size:13px">within one working day</div></div>
+    </div>
   <div class="side">
     <div class="box" data-r><h4>stack</h4><div class="stack"><span>typescript</span><span>react</span><span>next</span><span>node</span><span>postgres</span><span>redis</span><span>python</span><span>docker</span><span>aws</span><span>three</span><span>gsap</span></div></div>
     <div class="box" data-r><h4>process</h4>
