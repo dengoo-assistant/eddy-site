@@ -111,13 +111,16 @@ h1 .l2{color:rgba(244,241,233,.42);padding-left:.05em}
     radial-gradient(130% 90% at 68% 12%,rgba(201,255,61,.05),transparent 62%),
     var(--ink2)}
 .field canvas{width:100%;height:100%;display:block}
+.field .gl{position:absolute;inset:0;z-index:1}
+.field.gl-on{background:var(--ink2)}
+.field .gl canvas{width:100%!important;height:100%!important;display:block}
 .cap{position:absolute;bottom:9px;pointer-events:none;color:var(--dim2);font-family:var(--mono);
   font-size:9.5px;letter-spacing:.16em;text-transform:uppercase}
 .cap.l{left:12px}
 .cap.r{right:12px}
 @media(max-width:600px){.cap.r{display:none}}
 .cap.r b{color:var(--lime);font-weight:400}
-.ring{position:absolute;left:0;top:0;width:132px;height:132px;pointer-events:none;opacity:0;z-index:6;
+.ring{position:absolute;left:0;top:0;width:132px;height:132px;pointer-events:none;opacity:0;z-index:9;
   transform:translate3d(-50%,-50%,0);transition:opacity .28s var(--ease)}
 .ring.on{opacity:1}
 .ring>svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
@@ -133,9 +136,10 @@ h1 .l2{color:rgba(244,241,233,.42);padding-left:.05em}
 .ring.ready{opacity:1}
 .cur-copy h2,.cur-copy p{transition:opacity .3s var(--ease),transform .3s var(--ease)}
 .cur-stage.holding .cur-copy h2,.cur-stage.holding .cur-copy p{opacity:0;transform:translateY(-10px)}
-.words{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4;opacity:0;
+.words{position:absolute;left:44%;right:0;top:0;bottom:0;display:grid;place-items:center;pointer-events:none;z-index:7;opacity:0;
   transition:opacity .2s linear}
 .cur-stage.holding .words{opacity:1}
+.words::before{content:'';position:absolute;inset:0;background:radial-gradient(52% 52% at 50% 50%,rgba(10,10,11,.86),rgba(10,10,11,0) 72%)}
 .words .w{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-variation-settings:'opsz' 96,'wght' 560;font-size:clamp(56px,10.4vw,150px);line-height:.86;letter-spacing:-.045em;
   color:var(--bone)}
@@ -400,6 +404,7 @@ h1 .l2{color:rgba(244,241,233,.42);padding-left:.05em}
           </div>
         </div>
         <div class="field" data-field tabindex="0" role="application" aria-label="Current field. Press and hold, or hold the space bar, to reverse the flow.">
+          <div class="gl" data-gl></div>
           <canvas data-cv-current></canvas>
           <div class="cap l">[ current · fig. 01 ]</div>
           <div class="cap r">press &amp; hold · flow <b data-flow2>+1.00</b></div>
@@ -545,6 +550,7 @@ h1 .l2{color:rgba(244,241,233,.42);padding-left:.05em}
     </div>
   </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
@@ -704,6 +710,176 @@ function drawField(){
       isAcc ? 'rgba(108,142,28,.95)' : 'rgba(244,241,233,'+(0.13*alpha)+')');
   }
 }
+/* ---------------- 3D current (three.js) ---------------- */
+var glHost = document.querySelector('[data-gl]');
+var GL = null;
+var updateGL = function(){};
+
+function initGL(){
+  if (!window.THREE || !glHost) return;
+  var T = window.THREE;
+  var mobile = matchMedia('(max-width:900px)').matches;
+  var renderer;
+  try {
+    renderer = new T.WebGLRenderer({antialias:!mobile, alpha:true, powerPreference:'high-performance'});
+  } catch(e){ return; }
+  if (!renderer || !renderer.getContext()) return;
+
+  var w = glHost.clientWidth || 600, h = glHost.clientHeight || 400;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.3 : 1.6));
+  renderer.setSize(w, h, false);
+  renderer.setClearColor(0x0a0a0b, 0);
+  glHost.appendChild(renderer.domElement);
+
+  var scene = new T.Scene();
+  scene.fog = new T.Fog(0x0a0a0b, 26, 62);
+
+  var cam = new T.PerspectiveCamera(mobile ? 44 : 37, w/h, 0.1, 200);
+  var camBase = mobile ? new T.Vector3(0, 6.4, 13.6) : new T.Vector3(0, 6.6, 17.2);
+  var camHold = mobile ? new T.Vector3(0, 4.4, 9.8) : new T.Vector3(0, 4.6, 12.0);
+  cam.position.copy(camBase);
+  cam.lookAt(0, 0.3, 0.6);
+
+  scene.add(new T.AmbientLight(0xf4f1e9, mobile ? 0.55 : 0.40));
+  var key = new T.DirectionalLight(0xf4f1e9, 1.35); key.position.set(7, 13, 9); scene.add(key);
+  var fill = new T.DirectionalLight(0x9fb0c0, 0.22); fill.position.set(-9, 5, -8); scene.add(fill);
+  var rim = new T.DirectionalLight(0xc9ff3d, 0.30); rim.position.set(-13, 4, -11); scene.add(rim);
+
+  var world = new T.Group(); scene.add(world);
+  world.rotation.y = mobile ? 0.34 : 0.46;
+  world.position.set(mobile ? -0.3 : -0.7, 0, 0.2);
+
+  /* floor */
+  var floor = new T.Mesh(new T.PlaneGeometry(160, 160),
+    new T.MeshStandardMaterial({color:0x0b0b0c, roughness:1, metalness:0}));
+  floor.rotation.x = -Math.PI/2; floor.position.y = -0.62;
+  world.add(floor);
+
+  var grid = new T.GridHelper(120, 60, 0x2e3034, 0x1c1d20);
+  grid.material.transparent = true; grid.material.opacity = 0.72;
+  grid.position.y = -0.61;
+  world.add(grid);
+
+  /* lanes: oval loops, the current's channels */
+  var LANE_Z = mobile ? [-5.2, 0, 5.2] : [-6.2, 0, 6.2];
+  var lanes = [];
+  var ribDim = [], ribLime = [];
+  for (var i=0;i<LANE_Z.length;i++){
+    var z = LANE_Z[i], A = 11.6, B = 3.7, seg = 120, pts = [];
+    for (var s=0;s<seg;s++){
+      var t = s/seg * Math.PI*2;
+      pts.push(new T.Vector3(A*Math.cos(t), 0, z + B*Math.sin(t)));
+    }
+    var curve = new T.CatmullRomCurve3(pts, true, 'catmullrom', 0.0);
+    lanes.push({curve:curve, z:z, len:curve.getLength(), glow:null});
+
+    /* ribbon strip geometry from the curve */
+    var N = 150, samp = curve.getSpacedPoints(N), pos = [], idx = [], hw = 0.055;
+    for (var q=0;q<samp.length;q++){
+      var p0 = samp[q], p1 = samp[(q+1)%samp.length];
+      var dx = p1.x-p0.x, dz = p1.z-p0.z, dl = Math.hypot(dx,dz)||1;
+      var nx = -dz/dl*hw, nz = dx/dl*hw;
+      pos.push(p0.x+nx, 0, p0.z+nz, p0.x-nx, 0, p0.z-nz);
+    }
+    for (var q2=0;q2<N;q2++){
+      var a0=q2*2, b0=q2*2+1, c0=((q2+1)%N)*2, d0=((q2+1)%N)*2+1;
+      idx.push(a0,b0,c0, b0,d0,c0);
+    }
+    var rg = new T.BufferGeometry();
+    rg.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    rg.setIndex(idx); rg.computeVertexNormals();
+    var dimMat = new T.MeshBasicMaterial({color:0x4d5347, transparent:true, opacity:1, side:T.DoubleSide});
+    var limeMat = new T.MeshBasicMaterial({color:0xc9ff3d, transparent:true, opacity:0.0, side:T.DoubleSide, blending:T.AdditiveBlending, depthWrite:false});
+    var dm = new T.Mesh(rg, dimMat); dm.position.y = 0.005; world.add(dm);
+    var lm = new T.Mesh(rg, limeMat); lm.position.y = 0.012; world.add(lm);
+    lanes[lanes.length-1].glow = limeMat;
+  }
+
+  /* the current itself: a dense stream of small blocks riding the lanes */
+  var PER = mobile ? 34 : 52;
+  var count = lanes.length * PER;
+  var boxGeo = new T.BoxGeometry(0.30, 0.30, 0.30);
+  var boxMat = new T.MeshLambertMaterial({color:0xffffff});
+  var blocks = new T.InstancedMesh(boxGeo, boxMat, count);
+  blocks.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  world.add(blocks);
+
+  var lime = new T.Color(0xc9ff3d), bone = new T.Color(0xe9e5d9);
+  var items = [];
+  var k0 = 0;
+  for (var l=0;l<lanes.length;l++){
+    for (var p=0;p<PER;p++){
+      var seed = (p*37 + l*11) % 17;
+      items.push({lane:l, u:p/PER + (l*0.021), sc:0.72 + (seed%7)*0.11, rot:(seed/17)*Math.PI, bob:(seed%5)/5*Math.PI*2});
+      var col = (p % 14 === 5) ? lime : bone;
+      blocks.setColorAt(k0, col);
+      k0++;
+    }
+  }
+
+  var dummy = new T.Object3D();
+  var camTarget = camBase.clone();
+  var glow = 0.0, clock = 0;
+
+  updateGL = function(dt){
+    clock += dt;
+    var dolly = holding ? 1 : 0;
+    camTarget.copy(holding ? camHold : camBase);
+    cam.position.lerp(camTarget, 1 - Math.exp(-dt * (holding ? 1.6 : 2.4)));
+    cam.lookAt(0, 0.3, 0.6);
+
+    var spd = 0.052 * flow;
+    for (var k=0;k<items.length;k++){
+      var it = items[k];
+      it.u = (it.u + spd * dt * (it.lane === 1 ? 1.15 : 1)) % 1;
+      if (it.u < 0) it.u += 1;
+      var L2 = lanes[it.lane];
+      var pt = L2.curve.getPointAt(it.u);
+      var tan = L2.curve.getTangentAt(it.u);
+      dummy.position.set(pt.x, 0.16 + Math.sin(clock*1.6 + it.bob)*0.012, pt.z);
+      dummy.rotation.set(0, Math.atan2(tan.x, tan.z) + it.rot, 0);
+      dummy.scale.setScalar(it.sc);
+      dummy.updateMatrix();
+      blocks.setMatrixAt(k, dummy.matrix);
+    }
+    blocks.instanceMatrix.needsUpdate = true;
+    if (blocks.instanceColor) blocks.instanceColor.needsUpdate = true;
+
+    var gTarget = holding ? 0.055 : 0.0;
+    glow += (gTarget - glow) * (1 - Math.exp(-dt * 2.2));
+    for (var q3=0;q3<lanes.length;q3++) if (lanes[q3].glow) lanes[q3].glow.opacity = glow;
+
+    renderer.render(scene, cam);
+  };
+
+  /* words layer sits over the field column, not the whole stage */
+  var wordsEl = document.querySelector('.words');
+  var stageEl = document.querySelector('.cur-stage');
+  function layoutWords(){
+    if (!wordsEl || !stageEl) return;
+    var s = stageEl.getBoundingClientRect(), f = glHost.getBoundingClientRect();
+    wordsEl.style.left = (f.left - s.left) + 'px';
+    wordsEl.style.right = Math.max(0, s.right - f.right) + 'px';
+    wordsEl.style.top = (f.top - s.top) + 'px';
+    wordsEl.style.bottom = Math.max(0, s.bottom - f.bottom) + 'px';
+  }
+
+  function onResize(){
+    var W = glHost.clientWidth || 600, H = glHost.clientHeight || 400;
+    renderer.setSize(W, H, false);
+    cam.aspect = W/H; cam.updateProjectionMatrix();
+    cam.fov = W/H < 1.1 ? 48 : (mobile ? 44 : 37);
+    layoutWords();
+  }
+  window.addEventListener('resize', onResize);
+  layoutWords();
+
+  if (cvA) cvA.style.display = 'none';
+  if (fieldEl) fieldEl.classList.add('gl-on');
+  visibleA = false;
+  GL = {renderer:renderer, scene:scene, cam:cam, blocks:blocks, info:function(){ return renderer.info; }};
+  window.__gl = GL;
+}
 
 function tick(now){
   var dt = lastT ? Math.min((now - lastT)/1000, .05) : .016;
@@ -736,7 +912,7 @@ function tick(now){
     cursorY += (pointer.y - cursorY) * 0.2;
     ringTo(cursorX, cursorY);
   }
-  if (visibleA) drawField();
+  if (GL) updateGL(dt); else if (visibleA) drawField();
   rafA = requestAnimationFrame(tick);
 }
 
@@ -1006,6 +1182,7 @@ if (window.Lenis && !reduce){
 
 /* intro */
 window.addEventListener('load', function(){
+  initGL();
   onScroll();
   drawNums();
   if (window.gsap && !reduce){
