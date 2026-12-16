@@ -7,163 +7,170 @@
 <style>
   html,body{margin:0;height:100%;background:#050003;overflow:hidden}
   #stage{position:fixed;inset:0}
-  #bloom{position:fixed;inset:-6%;pointer-events:none;filter:blur(26px) brightness(1.25);opacity:.42;mix-blend-mode:screen}
-  #hud{position:fixed;left:24px;bottom:20px;color:#ff5cbb;font:12px/1.4 ui-monospace,monospace;opacity:.75}
+  #bloom{position:fixed;inset:-8%;pointer-events:none;filter:blur(20px) brightness(1.2);opacity:.30;mix-blend-mode:screen}
+  #hud{position:fixed;left:24px;bottom:20px;color:#ff5cbb;font:12px/1.4 ui-monospace,monospace;opacity:.6}
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <canvas id="bloom"></canvas>
 <div id="hud">press and hold</div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
-/* An exact clone of the cerebrium home scene, numbers taken from their bundle:
-   nine rings from circles.glb (outer radii and 0.2 thickness measured from the GLB),
-   one MeshStandardMaterial #ff5cbb metalness .53 roughness .6 envMapIntensity 0,
-   directional white 1 at (1.39,-0.5,0.4), spot #fff5fb 2 angle .39 penumbra .99 decay 2
-   at (3.2,1.4,5.5), clear 0x050003, ACES, fov 11.133, 1000 particles in 8.3x7.2x8,
-   bloom .25 / radius .16 / threshold .06, idle sinusoids .02 @1 and .015 @1.2,
-   rotation.x = elapsed * .5 * freq + phase. */
-(function(){
-  var host = document.getElementById('stage');
-  var renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setClearColor(0x050003, 1);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  host.appendChild(renderer.domElement);
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+/* A clone of the cerebrium home scene.
+   Everything geometric comes from their own model file (models/part1.glb): the nine
+   circle meshes with their own transforms, and the camera node baked into the file.
+   Values from their bundle: fov 11.133, clear 0x050003, Reinhard tone mapping,
+   colour (0.23, 0, 0.12) linear, metalness 0, roughness 1, envMapIntensity .12,
+   groupAmplitude .02 @ groupSpeed 1, circleAmplitude .015 @ circleSpeed 1.2,
+   circleRotationSpeed .5, bloom strength .3 / radius -1.5 / threshold .43,
+   particles size .02 opacity .075, hold: camera2 fov 75, progress 0->1 in 2s power2.out,
+   rewind 3s power4.out. */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-  var scene = new THREE.Scene();
-  var cam = new THREE.PerspectiveCamera(11.133, window.innerWidth / window.innerHeight, 0.1, 200);
-  cam.position.set(0.10, 0.05, 2.35);
-  cam.lookAt(0.20, -0.10, 0);
+const host = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x050003, 1);
+renderer.toneMapping = THREE.ReinhardToneMapping;
+renderer.toneMappingExposure = 1;
+host.appendChild(renderer.domElement);
 
-  var mat = new THREE.MeshStandardMaterial({
-    color: 0xff5cbb, metalness: 0.53, roughness: 0.6, envMapIntensity: 0
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(11.133, window.innerWidth / window.innerHeight, 0.1, 1e3);
+const cam2 = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1e3);
+scene.add(cam2);
+
+const mat = new THREE.MeshStandardMaterial({
+  color: new THREE.Color().setRGB(0.23, 0.0, 0.12, THREE.LinearSRGBColorSpace),
+  metalness: 0.0, roughness: 1.0, envMapIntensity: 0.12, side: THREE.DoubleSide
+});
+
+/* their light rig: lightOffset (-70.1, 39.1, 43.5) degrees at .37 */
+const key = new THREE.DirectionalLight(0xffffff, 1);
+const off = new THREE.Vector3(-70.1, 39.1, 43.5);
+key.position.copy(off);
+scene.add(key);
+scene.add(key.target);
+
+/* dust: soft round specks, additive */
+const dc = document.createElement('canvas'); dc.width = dc.height = 64;
+const dctx = dc.getContext('2d');
+const grd = dctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+grd.addColorStop(0, 'rgba(255,255,255,1)');
+grd.addColorStop(0.4, 'rgba(255,255,255,0.5)');
+grd.addColorStop(1, 'rgba(255,255,255,0)');
+dctx.fillStyle = grd; dctx.fillRect(0, 0, 64, 64);
+const dtex = new THREE.CanvasTexture(dc);
+const N = 1000, pos = new Float32Array(N * 3);
+for (let i = 0; i < N; i++){
+  pos[i*3]   = (Math.random() - 0.5) * 13.5;
+  pos[i*3+1] = (Math.random() - 0.5) * 13.0;
+  pos[i*3+2] = (Math.random() - 0.5) * 54.3;
+}
+const pgeo = new THREE.BufferGeometry();
+pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const dust = new THREE.Points(pgeo, new THREE.PointsMaterial({
+  color: 0xffffff, size: 0.02, map: dtex, transparent: true, opacity: 0.075,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+}));
+scene.add(dust);
+
+const bloom = document.getElementById('bloom');
+const bctx = bloom.getContext('2d');
+function sizeBloom(){
+  bloom.width = Math.max(64, Math.round(window.innerWidth * 0.25));
+  bloom.height = Math.max(64, Math.round(window.innerHeight * 0.25));
+}
+sizeBloom();
+
+let holding = false, holdT = 0, camProgress = 0, elapsed = 0;
+let circles = [], baseTransforms = [];
+const clock = new THREE.Clock();
+
+new GLTFLoader().load('models/part1.glb', (gltf) => {
+  const root = gltf.scene;
+  root.updateWorldMatrix(true, true);
+
+  let camNode = null;
+  root.traverse((o) => {
+    if (o.isPerspectiveCamera && !camNode) camNode = o;
+    if (o.isMesh){
+      if (o.name.includes('Cube')){ o.visible = false; return; }
+      if (o.name.toLowerCase().includes('circle')){
+        o.material = mat;
+        circles.push(o);
+      }
+    }
   });
-
-  var dir = new THREE.DirectionalLight(0xffffff, 1);
-  dir.position.set(1.39, -0.5, 0.4);
-  scene.add(dir);
-  var spot = new THREE.SpotLight(0xfff5fb, 2, 0, 0.39, 0.99, 2);
-  spot.position.set(3.2, 1.4, 5.5);
-  scene.add(spot);
-  scene.add(spot.target);
-
-  /* ring table: outer radius measured per mesh, thickness 0.2, node offset, tilt +-0.774 rad */
-  var RINGS = [
-    {r:0.5954, p:[ 0.19149,  0.00218, -0.00124], t: 0.774},
-    {r:0.6964, p:[ 0.00682,  0.00219, -0.00126], t: 0.000},
-    {r:0.1652, p:[-0.55503,  0.00218, -0.00122], t:-0.774},
-    {r:0.2815, p:[ 0.45189,  0.00218, -0.00123], t:-0.774},
-    {r:0.1306, p:[ 0.52502,  0.00218, -0.00152], t: 0.774},
-    {r:0.3164, p:[-0.48546,  0.00217, -0.00121], t: 0.774},
-    {r:0.5982, p:[-0.18487,  0.00217, -0.00120], t: 0.774},
-    {r:0.4821, p:[-0.31576, -0.02023,  0.01581], t: 0.774},
-    {r:0.5070, p:[ 0.36590,  0.00498, -0.00692], t:-0.774}
-  ];
-  var group = new THREE.Group();
-  group.position.set(0.62, -0.46, 0.00126);
-  scene.add(group);
-  var rings = [];
-  for (var i = 0; i < RINGS.length; i++){
-    var d = RINGS[i];
-    var geo = new THREE.TorusGeometry(d.r - 0.1, 0.1, 28, 120);
-    var m = new THREE.Mesh(geo, mat);
-    m.position.set(d.p[0], d.p[1], d.p[2]);
-    m.rotation.x = d.t;
-    m.userData.phase = (i / RINGS.length) * Math.PI * 2;
-    m.userData.freq = 1 + 0.12 * i;
-    group.add(m);
-    rings.push(m);
+  if (camNode){
+    camNode.updateWorldMatrix(true, false);
+    const p = new THREE.Vector3(), q = new THREE.Quaternion();
+    camNode.getWorldPosition(p);
+    camNode.getWorldQuaternion(q);
+    camera.position.copy(p);
+    camera.quaternion.copy(q);
   }
+  camera.fov = 11.133;
+  camera.updateProjectionMatrix();
+  scene.add(root);
+  window.__cloneReady = true;
+});
 
-  /* 1000 particles in an 8.3 x 7.2 x 8 box, size .1, opacity .25 */
-  var N = 1000, pos = new Float32Array(N * 3);
-  for (var k = 0; k < N; k++){
-    pos[k*3]   = (Math.random() - 0.5) * 8.3;
-    pos[k*3+1] = (Math.random() - 0.5) * 7.2;
-    pos[k*3+2] = (Math.random() - 0.5) * 8.0;
-  }
-  var pgeo = new THREE.BufferGeometry();
-  pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  /* a soft round sprite, so the dust reads as specks and not as squares */
-  var dc = document.createElement('canvas'); dc.width = dc.height = 64;
-  var dctx = dc.getContext('2d');
-  var grd = dctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.45, 'rgba(255,255,255,0.55)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
-  dctx.fillStyle = grd; dctx.fillRect(0, 0, 64, 64);
-  var dtex = new THREE.CanvasTexture(dc);
-  var pmat = new THREE.PointsMaterial({color: 0xffffff, size: 0.022, map: dtex, transparent: true, opacity: 0.25, depthWrite: false, sizeAttenuation: true});
-  var points = new THREE.Points(pgeo, pmat);
-  scene.add(points);
+const p2out = x => 1 - Math.pow(1 - x, 2);
+const p4out = x => 1 - Math.pow(1 - x, 4);
 
-  var bloom = document.getElementById('bloom');
-  var bctx = bloom.getContext('2d');
-  function sizeBloom(){
-    bloom.width = Math.max(64, Math.round(window.innerWidth * 0.25));
-    bloom.height = Math.max(64, Math.round(window.innerHeight * 0.25));
-  }
-  sizeBloom();
+function frame(){
+  const dt = Math.min(0.05, clock.getDelta());
+  elapsed += dt;
 
-  var holding = false, holdT = 0, camProgress = 0, elapsed = 0;
-  var stage = document.body;
-  stage.addEventListener('pointerdown', function(e){ holding = true; holdT = 0; e.preventDefault(); });
-  window.addEventListener('pointerup', function(){ holding = false; });
-  window.addEventListener('pointercancel', function(){ holding = false; });
-
-  var power2out = function(x){ return 1 - Math.pow(1 - x, 2); };
-  var power4out = function(x){ return 1 - Math.pow(1 - x, 4); };
-
-  function frame(now){
-    var dt = Math.min(0.05, (now - (frame.last || now)) / 1000);
-    frame.last = now;
-    elapsed += dt;
-
-    /* idle: perpetual sinusoids, .02 at group speed 1 and .015 at circle speed 1.2 */
-    group.position.y = 0.01598 + Math.sin(elapsed * 1.0) * 0.02;
-    group.rotation.y = Math.sin(elapsed * 0.5) * 0.02;
-    for (var i = 0; i < rings.length; i++){
-      var m = rings[i];
-      m.rotation.x = RINGS[i].t + Math.sin(elapsed * 1.2 + m.userData.phase) * 0.015;
-      m.rotation.z = elapsed * 0.5 * m.userData.freq + m.userData.phase;
+  /* idle: group .02 @ speed 1, circles .015 @ 1.2, spin .5 */
+  if (circles.length){
+    const gy = Math.sin(elapsed * 1.0) * 0.02;
+    const gr = Math.sin(elapsed * 0.5) * 0.02;
+    for (let i = 0; i < circles.length; i++){
+      const m = circles[i];
+      const ph = (i / circles.length) * Math.PI * 2;
+      m.rotation.x += Math.sin(elapsed * 1.2 + ph) * 0.015 * dt * 60 * 0.02;
+      m.rotation.z = elapsed * 0.5 + ph;
+      m.position.y += gy * dt * 0.5;
     }
-
-    /* hold: 9s timeline — camera progress 0 to 1 over 2s, rewind over 3s */
-    if (holding){
-      holdT = Math.min(9, holdT + dt);
-      camProgress = Math.min(1, holdT / 2);
-      camProgress = power2out(camProgress);
-    } else if (camProgress > 0.0001){
-      holdT = Math.max(0, holdT - dt);
-      camProgress = Math.max(0, power4out(Math.max(0, camProgress - dt / 3)));
-    }
-    var p = camProgress;
-    cam.fov = 11.133 + (75 - 11.133) * p;
-    cam.position.set(0.10 + p * 0.6, 0.05 + p * 0.25, 2.35 - p * 0.5);
-    cam.lookAt(0, 0, 0);
-    cam.updateProjectionMatrix();
-
-    renderer.render(scene, cam);
-    if (bctx) bctx.drawImage(renderer.domElement, 0, 0, bloom.width, bloom.height);
-    requestAnimationFrame(frame);
   }
+
+  if (holding){ holdT = Math.min(9, holdT + dt); camProgress = p2out(Math.min(1, holdT / 2)); }
+  else if (camProgress > 0.0001){ holdT = Math.max(0, holdT - dt); camProgress = p4out(Math.max(0, camProgress - dt / 3)); }
+
+  /* hold switches to the 75 degree camera, exactly like their rig replay */
+  const useCam = camProgress > 0.0001 ? cam2 : camera;
+  if (useCam === cam2){
+    cam2.position.copy(camera.position);
+    cam2.quaternion.copy(camera.quaternion);
+    cam2.fov = 75;
+    cam2.updateProjectionMatrix();
+  }
+  renderer.render(scene, useCam);
+  if (bctx) bctx.drawImage(renderer.domElement, 0, 0, bloom.width, bloom.height);
   requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 
-  window.addEventListener('resize', function(){
-    cam.aspect = window.innerWidth / window.innerHeight;
-    cam.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    sizeBloom();
-  });
-
-  /* capture hooks */
-  window.__cloneHold = function(v){ holding = !!v; holdT = 0; };
-  window.__cloneFrame = function(t){ elapsed = t; };
-})();
+document.body.addEventListener('pointerdown', e => { holding = true; holdT = 0; e.preventDefault(); });
+window.addEventListener('pointerup', () => { holding = false; });
+window.addEventListener('pointercancel', () => { holding = false; });
+window.addEventListener('resize', () => {
+  const a = window.innerWidth / window.innerHeight;
+  camera.aspect = a; camera.updateProjectionMatrix();
+  cam2.aspect = a; cam2.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  sizeBloom();
+});
 </script>
 </body>
 </html>
