@@ -758,7 +758,7 @@ function initGL(){
   renderer.setSize(w, h, false);
   renderer.setClearColor(0x060708, 0);
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.42;
+  renderer.toneMappingExposure = 1.52;
   glHost.appendChild(renderer.domElement);
 
   /* bloom: the frame copied into a quarter-size canvas, blurred and screened over by CSS.
@@ -777,7 +777,7 @@ function initGL(){
   }
 
   var scene = new T.Scene();
-  var fog = new T.FogExp2(0x07080a, 0.0085);
+  var fog = new T.FogExp2(0x080a0c, 0.0125);
   scene.fog = fog;
 
   /* their lens: 11.133° vertical — a long telephoto, which is what flattens the depth */
@@ -787,27 +787,13 @@ function initGL(){
   cam.position.set(0, 0, DIST);
   cam.lookAt(0, 0, 0);
 
-  /* their rig: one directional key, one very soft spot */
-  var key = new T.DirectionalLight(0xffffff, 2.1);
+  /* one source. everything else that used to light the scene is gone. */
+  var key = new T.DirectionalLight(0xffffff, 3.6);
   key.position.set(1.39, -0.5, 0.4);
   key.target.position.set(0, 0, 0);
   scene.add(key); scene.add(key.target);
-
-  var spot = new T.SpotLight(0xfff5fb, 2, 0, 0.39, 0.99, 2);
-  spot.position.set(3.2, 1.4, 5.5);
-  spot.target.position.set(0, 0, 0);
-  scene.add(spot); scene.add(spot.target);
-
-  /* a close white light so the polished ink throws a hot streak */
-  var hot = new T.PointLight(0xffffff, 150, 34, 2);
-  hot.position.set(1.7, 1.6, 3.4);
-  scene.add(hot);
-
-  /* our identity: a lime rim so the ink edge reads */
-  var rim = new T.DirectionalLight(0xc9ff3d, 2.3);
-  rim.position.set(-6, 3.5, -7);
-  rim.target.position.set(0, 0, 0);
-  scene.add(rim); scene.add(rim.target);
+  var amb = new T.AmbientLight(0x2b3038, 0.62);
+  scene.add(amb);
 
   var world = new T.Group();
   world.rotation.set(0, -0.25, -0.88);
@@ -815,7 +801,7 @@ function initGL(){
   scene.add(world);
 
   var body = new T.MeshPhysicalMaterial({
-    color: 0x101013, metalness: 0.53, roughness: 0.44, envMapIntensity: 0,
+    color: 0x4a4a55, metalness: 0.32, roughness: 0.50, envMapIntensity: 0,
     clearcoat: 1, clearcoatRoughness: 0.1, fog: false
   });
   var limeEdge = new T.MeshStandardMaterial({
@@ -824,8 +810,8 @@ function initGL(){
   });
 
   /* a washer profile revolved into a smooth ring: outer radius r, hole at 0.72r, 0.2 thick */
-  function ringGeo(r, seg){
-    var pts = [], inner = r*0.72, y = 0.1, c = 0.035, i;
+  function ringGeo(r, seg, th){
+    var pts = [], inner = r*0.60, y = (th||0.2)/2, c = 0.06, i;
     pts.push(new T.Vector2(inner, -y));
     for (i=0;i<=6;i++){ var a = -Math.PI/2 + (Math.PI/2)*(i/6); pts.push(new T.Vector2(inner + c + Math.cos(a)*c, -y + c + Math.sin(a)*c)); }
     for (i=0;i<=6;i++){ var b = (Math.PI/2)*(i/6); pts.push(new T.Vector2(r - c + Math.cos(b)*c, -y + c + Math.sin(b)*c)); }
@@ -838,22 +824,16 @@ function initGL(){
   }
 
   var CIRCLES = [
-    {x:-0.555, r:0.165, s: 1},
-    {x:-0.485, r:0.316, s:-1},
-    {x:-0.316, r:0.482, s:-1},
-    {x:-0.185, r:0.598, s:-1},
-    {x: 0.007, r:0.696, s: 1},
-    {x: 0.191, r:0.595, s:-1},
-    {x: 0.366, r:0.131, s: 1},
-    {x: 0.452, r:0.282, s: 1},
-    {x: 0.525, r:0.131, s:-1}
+    {x:-0.33, r:0.700, s:1},
+    {x: 0.00, r:0.688, s:1},
+    {x: 0.33, r:0.700, s:1}
   ];
   var TILT = 0.37645527720451355;
   var circles = [];
   for (var i=0;i<CIRCLES.length;i++){
     var c = CIRCLES[i];
     var g = new T.Group();
-    var mesh = new T.Mesh(ringGeo(c.r, mobile?72:150), body);
+    var mesh = new T.Mesh(ringGeo(c.r, mobile?90:170, 0.52), body);
     g.add(mesh);
     var edge = new T.Mesh(new T.TorusGeometry(c.r*0.995, 0.0045, mobile?6:10, mobile?80:170), limeEdge);
     g.add(edge);
@@ -861,22 +841,9 @@ function initGL(){
     g.position.set(c.x, 0.002, 0);
     g.rotation.x = c.s * TILT;
     world.add(g);
-    circles.push({g:g, base:g.rotation.x, ph:i*0.9, dir:(i%2?-1:1)});
+    circles.push({g:g, base:g.rotation.x, ph:0, dir:1});
   }
-  world.scale.setScalar(4.5);
-
-  /* their dust: 1000 points in an 8.3 x 7.2 x 8 box */
-  var pCount = mobile ? 420 : 1000;
-  var pPos = new Float32Array(pCount*3);
-  for (var p=0;p<pCount;p++){
-    pPos[p*3]   = (Math.random()-0.5)*8.3;
-    pPos[p*3+1] = (Math.random()-0.5)*7.2;
-    pPos[p*3+2] = (Math.random()-0.5)*8;
-  }
-  var pGeo = new T.BufferGeometry();
-  pGeo.setAttribute('position', new T.BufferAttribute(pPos,3));
-  var dust = new T.Points(pGeo, new T.PointsMaterial({color:0xe9ffc9, size:0.028, transparent:true, opacity:0.25, depthWrite:false}));
-  scene.add(dust);
+  world.scale.setScalar(5.6);
 
   var ptr = {x:0, y:0, tx:0, ty:0};
   window.addEventListener('pointermove', function(e){
@@ -907,16 +874,16 @@ function initGL(){
     holdMix += ((holding ? 1 : 0) - holdMix) * (1 - Math.exp(-dt * (holding ? 1.5 : 3.0)));
 
     var SHOTS = [
-      [ 0.0, 21.0, -0.550000,  0.26, 0.00],
+      [ 0.0, 12.0, -0.550000,  0.26, 0.00],
       [ 3.0, 11.8,  1.100000, -0.60, 0.10],
       [ 6.4,  9.0,  1.600000,  0.30, 0.00],
       [ 9.8, 10.0,  1.950000,  0.55, 0.40],
-      [13.4,  7.6,  3.300000,  0.60, 0.30],
+      [13.4, 11.5,  3.300000,  0.60, 0.30],
       [17.0, 13.5,  3.700000,  0.92, 0.00],
       [20.6, 12.0,  4.200000,  0.35, 0.00],
-      [24.2, 31.0,  4.500000,  0.14, 0.00],
-      [27.2, 21.0,  5.733185,  0.26, 0.00],
-      [30.0, 21.0,  5.733185,  0.26, 0.00]
+      [24.2, 17.0,  4.500000,  0.14, 0.00],
+      [27.2, 12.0,  5.733185,  0.26, 0.00],
+      [30.0, 12.0,  5.733185,  0.26, 0.00]
     ];
     var si = 0;
     while (si < SHOTS.length - 2 && sceneT >= SHOTS[si + 1][0]) si++;
@@ -941,8 +908,9 @@ function initGL(){
     }
 
     /* a phone is much narrower, so the same pose over-crops: pull back to keep the framing */
+    R *= 1.24;
     var ar = w / h;
-    if (ar < 1) R *= 1 + (1 - ar) * 0.62;
+    if (ar < 1) R *= 1 + (1 - ar) * 1.35;
 
     R  *= 1 - 0.30 * holdMix;
     EL += 0.10 * holdMix;
@@ -955,18 +923,20 @@ function initGL(){
     cam.position.y = Math.sin(EL) * R + ptr.y * 0.30;
     cam.position.z = Math.sin(TH) * R * ce;
     cam.lookAt(ptr.x * 0.15, TY, 0);
-    renderer.toneMappingExposure = 1.42 - holdMix * 0.12;
+    /* the key rides with the camera, 34 degrees off axis and above, so every shot is lit
+       from the same place relative to the viewer instead of going dark on the far side */
+    var lx = cam.position.x * 0.83 - cam.position.z * 0.56;
+    var lz = cam.position.x * 0.56 + cam.position.z * 0.83;
+    key.position.set(lx, Math.max(2.5, cam.position.y * 0.5 + 8.5), lz);
+    if (cam.setViewOffset) cam.setViewOffset(w, h, w * (ar < 1 ? 0.07 : 0.30), h * (ar < 1 ? 0.11 : 0), w, h);
+    renderer.toneMappingExposure = 1.52 - holdMix * 0.14;
 
-    world.rotation.y = -0.25 + Math.sin(dp) * 0.03;
+    world.rotation.x = Math.sin(dp) * 0.05 + holdMix * 0.06;
+    world.rotation.y = -0.25 + Math.sin(dp + 1.1) * 0.04;
     world.rotation.z = -0.88 + Math.sin(dp * 2) * 0.05 + holdMix * 0.12;
-    for (var k=0;k<circles.length;k++){
-      var c = circles[k];
-      c.g.rotation.x = c.base + Math.sin(clock * 0.19 + c.ph) * 0.016 * c.dir - holdMix * 0.35 * c.dir;
-    }
-    dust.rotation.y = clock * 0.012;
-    dust.material.opacity = 0.25 * (1 - 0.6 * holdMix);
-    fog.density = 0.0085 + Math.sin(clock * 0.75) * 0.0011;
+    for (var k=0;k<circles.length;k++) circles[k].g.rotation.x = circles[k].base;
 
+    if (window.__tune){ key.intensity = window.__tune.key; amb.intensity = window.__tune.amb; body.color.setHex(window.__tune.col); renderer.toneMappingExposure = window.__tune.exp; }
     renderer.render(scene, cam);
     if (bctx) bctx.drawImage(renderer.domElement, 0, 0, bcv.width, bcv.height);
   };
