@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eddy — dossier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B0B0C;--paper:#F4F3EF;--lime:#C9FF3D;--rule:rgba(244,243,239,.22);--dim:rgba(244,243,239,.5)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--ink);color:var(--paper)}
+body{font-family:'Bricolage Grotesque',sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.bar{display:flex;border-bottom:1px solid var(--rule);align-items:stretch}
+.cell{padding:12px 16px;border-right:1px solid var(--rule);display:flex;align-items:center;color:var(--dim)}
+.cell.grow{flex:1}
+.cell.brand img{height:16px;filter:invert(1)}
+.cell.chip{background:var(--lime);color:var(--ink);border-right:0}
+.body{display:grid;grid-template-columns:220px 1fr 300px;min-height:calc(100vh - 45px)}
+.rail{border-right:1px solid var(--rule);padding:22px 16px;display:flex;flex-direction:column;gap:0}
+.rail a{display:flex;justify-content:space-between;text-decoration:none;color:rgba(244,243,239,.7);padding:9px 0;border-bottom:1px dotted rgba(244,243,239,.12)}
+.rail a.on{color:var(--paper)}
+.rail a.on .n{color:var(--lime)}
+.rail .blk{margin-top:auto;color:var(--dim);line-height:1.9}
+.main{padding:0}
+.hd{padding:26px 28px 22px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-end}
+.hd h1{font-size:clamp(28px,3.4vw,46px);letter-spacing:-.035em;font-weight:500;line-height:1}
+.hd .meta{text-align:right;color:var(--dim);line-height:1.9}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 28px;color:var(--dim);border-bottom:1px solid var(--rule);font-weight:400}
+td{padding:13px 28px;border-bottom:1px solid rgba(244,243,239,.10);font-size:13px;color:rgba(244,243,239,.82);vertical-align:top}
+td.k{color:var(--paper);font-size:14px}
+td.s{color:var(--dim)}
+.side{border-left:1px solid var(--rule);display:flex;flex-direction:column}
+.side .box{padding:16px;border-bottom:1px solid var(--rule)}
+.side .box h4{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.stack{display:flex;flex-wrap:wrap;gap:6px}
+.stack span{border:1px solid var(--rule);padding:4px 7px;font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(244,243,239,.8)}
+.step{display:flex;gap:10px;padding:7px 0;border-bottom:1px dotted rgba(244,243,239,.12);color:rgba(244,243,239,.8);font-size:12px}
+.step b{color:var(--lime);font-weight:400;font-family:'JetBrains Mono',monospace;font-size:10px;padding-top:2px}
+.band{border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;padding:14px 28px}
+.band .big{font-size:clamp(18px,2.2vw,30px);letter-spacing:-.02em;font-weight:500}
+.band .big em{font-style:normal;color:var(--dim);padding:0 8px}
+@media(max-width:820px){
+ .body{grid-template-columns:1fr}
+ .rail,.side{display:none}
+ .bar .cell:nth-child(2),.bar .cell:nth-child(3){display:none}
+ .hd{padding:18px;flex-direction:column;align-items:flex-start;gap:12px}
+ .hd .meta{text-align:left}
+ th,td{padding-left:18px;padding-right:18px}
+ th:nth-child(3),td:nth-child(3){display:none}
+ .band{padding:12px 18px;flex-direction:column;align-items:flex-start;gap:6px}
+ .band .big{font-size:20px}
+}
+
+#intro{position:fixed;inset:0;z-index:99;background:var(--ink);pointer-events:none}
+[data-r]{opacity:0;transform:translateY(18px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+[data-r].rv{opacity:1;transform:none}
+</style></head><body>
+<div class="bar mono" data-r>
+  <div class="cell brand"><img src="/identity/02-counter-lockup.svg" alt="eddy"></div>
+  <div class="cell">software studio</div>
+  <div class="cell">cairo 30.0444n 31.2357e</div>
+  <div class="cell grow">utc+2</div>
+  <div class="cell chip">open for briefs</div>
+</div>
+<div class="body">
+  <div class="rail mono" data-r>
+    <a class="on" href="#"><span>overview</span><span class="n">001</span></a>
+    <a href="#"><span>capabilities</span><span class="n">002</span></a>
+    <a href="#"><span>process</span><span class="n">003</span></a>
+    <a href="#"><span>work</span><span class="n">004</span></a>
+    <a href="#"><span>stack</span><span class="n">005</span></a>
+    <a href="#"><span>contact</span><span class="n">006</span></a>
+    <div class="blk">eddy<br>est. cairo<br>small teams<br>senior only</div>
+  </div>
+  <div class="main">
+    <div class="hd" data-r>
+      <h1>We engineer software<br>that keeps its shape.</h1>
+      <div class="meta mono">doc / overview<br>rev 01<br>6 sections</div>
+    </div>
+    <table>
+      <thead><tr class="mono"><th style="width:34%">capability</th><th style="width:40%">scope</th><th>output</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Product engineering</td><td class="s">Web and mobile products, design systems, front-end architecture</td><td class="mono s">apps</td></tr>
+        <tr><td class="k">Platform &amp; API</td><td class="s">Service design, data models, auth, billing, integrations</td><td class="mono s">systems</td></tr>
+        <tr><td class="k">Infrastructure</td><td class="s">Deployment, observability, cost and performance work</td><td class="mono s">runtime</td></tr>
+        <tr><td class="k">Applied systems</td><td class="s">Automation, retrieval, model integration inside operations</td><td class="mono s">pipelines</td></tr>
+        <tr><td class="k">Identity &amp; interface</td><td class="s">Brand, type, motion, and the interface that carries them</td><td class="mono s">design</td></tr>
+      </tbody>
+    </table>
+    <div class="band" data-r>
+      <div class="big">scope<em>→</em>build<em>→</em>ship<em>→</em>operate</div>
+      <div class="mono" style="color:var(--dim)">one team, no handoff</div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="box" data-r><h4>stack</h4><div class="stack"><span>typescript</span><span>react</span><span>next</span><span>node</span><span>postgres</span><span>redis</span><span>python</span><span>docker</span><span>aws</span><span>three</span><span>gsap</span></div></div>
+    <div class="box" data-r><h4>process</h4>
+      <div class="step"><b>01</b><span>Scope and constraints, in writing</span></div>
+      <div class="step"><b>02</b><span>Architecture before pixels</span></div>
+      <div class="step"><b>03</b><span>Build in the open, weekly</span></div>
+      <div class="step" style="border-bottom:0"><b>04</b><span>Handover: code, docs, team</span></div>
+    </div>
+    <div class="box" style="border-bottom:0"><h4>selected</h4>
+      <div class="step"><b>a</b><span>DTWO</span></div>
+      <div class="step"><b>b</b><span>Al-Munayyar</span></div>
+      <div class="step" style="border-bottom:0"><b>c</b><span>Hadouta</span></div>
+    </div>
+  </div>
+</div>
+
+<canvas id="intro"></canvas>
+<script>
+(function(){
+  var cv=document.getElementById('intro'), cx=cv.getContext('2d');
+  var N=640, LIME=0.09, SPREAD=1.35, RSN=0.45, DPR=Math.min(2,devicePixelRatio||1);
+  function rs(){cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
+  rs(); addEventListener('resize',rs);
+  var P=[];
+  for(var i=0;i<N;i++){
+    P.push({a:Math.random()*6.2832, r:Math.pow(Math.random(),.7)*Math.min(innerWidth,innerHeight)*RSN,
+      len:.35+Math.random()*1.5, lime:Math.random()<LIME, w:Math.random()<.08?1.3:.65});
+  }
+  var t0=performance.now(), ang=0, last=t0;
+  function easeOut(x){return 1-Math.pow(1-x,3);}
+  function frame(now){
+    var dt=Math.min(.05,(now-last)/1000); last=now;
+    var t=(now-t0)/1000;
+    ang+=dt*(7.2*Math.exp(-t/0.95)+0.7);
+    var sc = t<0.85 ? 0.22+0.78*easeOut(t/0.85) : 1+1.9*Math.pow((t-0.85)/1.5,2);
+    var op = t<0.18 ? t/0.18 : Math.max(0,1-(t-1.75)/0.8);
+    cx.clearRect(0,0,innerWidth,innerHeight);
+    for(var i=0;i<P.length;i++){
+      var p=P[i], rr=p.r*sc*(1+(1-Math.min(1,p.r/380))*0.25*sc);
+      var a0=p.a+ang*(1.35-0.5*Math.min(1,p.r/500));
+      cx.beginPath();
+      for(var s=0;s<=14;s++){
+        var th=a0+p.len*(s/14)*1.1, r=rr*(1+0.09*(s/14));
+        var x=innerWidth/2+Math.cos(th)*r*SPREAD, y=innerHeight/2+Math.sin(th)*r;
+        s?cx.lineTo(x,y):cx.moveTo(x,y);
+      }
+      cx.strokeStyle = p.lime ? 'rgba(201,255,61,'+(0.85*op)+')' : 'rgba(244,243,239,'+(0.16*op)+')';
+      cx.lineWidth=p.w; cx.stroke();
+    }
+    if(t<2.7) requestAnimationFrame(frame); else cv.style.display='none';
+  }
+  requestAnimationFrame(frame);
+  var els=[].slice.call(document.querySelectorAll('[data-r]'));
+  els.forEach(function(e,i){ e.style.transitionDelay=(Math.min(i,14)*55)+'ms'; });
+  function reveal(){ els.forEach(function(e){ var r=e.getBoundingClientRect(); if(r.top<innerHeight*0.96) e.classList.add('rv'); }); }
+  setTimeout(function(){
+    reveal();
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('rv');io.unobserve(x.target);}});},{threshold:.12});
+    els.forEach(function(e){ if(!e.classList.contains('rv')) io.observe(e); });
+  },1650);
+})();
+</script>
+</body></html>
