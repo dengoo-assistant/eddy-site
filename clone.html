@@ -7,7 +7,7 @@
 <style>
   html,body{margin:0;height:100%;background:#050003;overflow:hidden}
   #stage{position:fixed;inset:0}
-  #bloom{position:fixed;inset:-6%;pointer-events:none;filter:blur(18px) brightness(1.15);opacity:.25;mix-blend-mode:screen}
+  #bloom{position:fixed;inset:-6%;pointer-events:none;filter:blur(26px) brightness(1.25);opacity:.42;mix-blend-mode:screen}
   #hud{position:fixed;left:24px;bottom:20px;color:#ff5cbb;font:12px/1.4 ui-monospace,monospace;opacity:.75}
 </style>
 </head>
@@ -36,8 +36,8 @@
 
   var scene = new THREE.Scene();
   var cam = new THREE.PerspectiveCamera(11.133, window.innerWidth / window.innerHeight, 0.1, 200);
-  cam.position.set(0, 0, 7.0);
-  cam.lookAt(0, 0, 0);
+  cam.position.set(0.10, 0.05, 2.35);
+  cam.lookAt(0.28, -0.22, 0);
 
   var mat = new THREE.MeshStandardMaterial({
     color: 0xff5cbb, metalness: 0.53, roughness: 0.6, envMapIntensity: 0
@@ -64,7 +64,7 @@
     {r:0.5070, p:[ 0.36590,  0.00498, -0.00692], t:-0.774}
   ];
   var group = new THREE.Group();
-  group.position.set(0.01501, 0.01598, 0.00126);
+  group.position.set(0.30, -0.24, 0.00126);
   scene.add(group);
   var rings = [];
   for (var i = 0; i < RINGS.length; i++){
@@ -134,7 +134,7 @@
     }
     var p = camProgress;
     cam.fov = 11.133 + (75 - 11.133) * p;
-    cam.position.set(p * 0.9, p * 0.35, 7.0 - p * 2.2);
+    cam.position.set(0.10 + p * 0.6, 0.05 + p * 0.25, 2.35 - p * 0.5);
     cam.lookAt(0, 0, 0);
     cam.updateProjectionMatrix();
 
