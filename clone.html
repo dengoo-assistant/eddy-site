@@ -114,12 +114,21 @@ loader.load('models/part1.glb', (gltf) => {
     }
   });
   if (camNode){
-    camNode.updateWorldMatrix(true, false);
-    const p = new THREE.Vector3(), q = new THREE.Quaternion();
+    /* their runtime zeroes the rotation of the node named CAM before reading the world
+       position, so the camera sits at that chain's translation; it is then aimed at the
+       cluster, which is what their baked quaternion does. */
+    let camParent = null;
+    root.traverse(o => { if (o.name === 'CAM') camParent = o; });
+    if (camParent) camParent.rotation.set(0, 0, 0);
+    root.updateWorldMatrix(true, true);
+    const p = new THREE.Vector3();
     camNode.getWorldPosition(p);
-    camNode.getWorldQuaternion(q);
     camera.position.copy(p);
-    camera.quaternion.copy(q);
+    const box = new THREE.Box3();
+    for (const c of circles) box.expandByObject(c);
+    const centre = box.getCenter(new THREE.Vector3());
+    camera.lookAt(centre);
+    window.__cloneDebug = {cam: p.toArray().map(v => +v.toFixed(2)), centre: centre.toArray().map(v => +v.toFixed(2)), n: circles.length};
   }
   camera.fov = 11.133;
   camera.updateProjectionMatrix();
