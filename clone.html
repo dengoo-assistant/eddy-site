@@ -109,10 +109,8 @@ loader.load('models/part1.glb', (gltf) => {
     if (o.isPerspectiveCamera && !camNode) camNode = o;
     if (o.isMesh){
       if (o.name.includes('Cube')){ o.visible = false; return; }
-      if (o.name.toLowerCase().includes('circle')){
-        o.material = mat;
-        circles.push(o);
-      }
+      o.material = mat;
+      if (o.name.toLowerCase().includes('circle')) circles.push(o);
     }
   });
   if (camNode){
