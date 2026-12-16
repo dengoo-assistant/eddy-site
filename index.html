@@ -865,7 +865,7 @@ function initGL(){
   }, {passive:true});
 
   var clock = 0, push = 0;
-  var sceneT = 0, holdMix = 0;
+  var sceneT = 0, holdMix = 0, holdT = 0;
   var glVisible = true;
   document.addEventListener('visibilitychange', function(){ glVisible = !document.hidden; });
   if (window.IntersectionObserver){
@@ -873,6 +873,13 @@ function initGL(){
   }
 
   window.__mobK = [2.2,2.2,0.7,2.2,2.2,2.2,0.7,2.2,2.2,2.2];
+  var MOBOVR = [
+    {i:4, p:[ 14.0,  7.0,  30.0], l:[  0.0,  0.0,   0.0]},
+    {i:6, p:[  3.2,  2.6,  17.8], l:[  0.0,  0.0,  15.1]},
+    {i:7, p:[  7.0,  4.0,  25.0], l:[  0.0,  0.0,  15.1]},
+    {i:8, p:[  0.0,  0.0,  20.5], l:[  0.0,  0.0, -19.0]},
+    {i:9, p:[  7.0,  4.5, -23.0], l:[  0.0,  0.0, -15.1]}
+  ];
 
   updateGL = function(dt){
     if (!glVisible) return;
@@ -880,11 +887,19 @@ function initGL(){
     var hold = holding ? 1 : 0;
     push += (hold - push) * (1 - Math.exp(-dt * 2.2));
 
-    /* ---- 30s journey: the camera travels a closed path through the corridor ----
-       the path is a closed spline, so t=30 lands exactly on t=0 with no jump.
-       each leg is a different place in the space, not a different angle on one object. */
+    /* ---- the journey only exists while the page is held ----
+       idle: the camera sits still at the mouth of the corridor, nothing travels.
+       hold: it starts moving and keeps accelerating, so a ~9s press carries it through
+       the whole loop and the last third whips. release: it rewinds to the still frame. */
     if (window.__freezeT != null) sceneT = window.__freezeT;
-    else sceneT = (sceneT + dt * (1 + 1.7 * holdMix)) % 30;
+    else if (holding){
+      holdT += dt;
+      var ramp = Math.min(1, holdT / 6);
+      sceneT = (sceneT + dt * (1.2 + 3.3 * ramp)) % 30;
+    } else {
+      holdT = 0;
+      if (sceneT > 0.001) sceneT = Math.max(0, sceneT - dt * 34);
+    }
     holdMix += ((holding ? 1 : 0) - holdMix) * (1 - Math.exp(-dt * (holding ? 1.5 : 3.0)));
     var dp = sceneT / 30 * Math.PI * 2;
     var ar = w / h;
@@ -921,6 +936,22 @@ function initGL(){
       pos = new T.Vector3(ahead.x + (pos.x - ahead.x) * kk,
                           ahead.y + (pos.y - ahead.y) * kk,
                           ahead.z + (pos.z - ahead.z) * kk);
+      /* two stages need their own camera point, not just a distance: the gap between the
+         clusters and the return leg, where the path only sees dark grazing faces. the
+         weight eases to zero at the stage edges, so the travel stays continuous. */
+      for (var oi = 0; oi < MOBOVR.length; oi++){
+        var ov = MOBOVR[oi];
+        var u = Math.abs(t0 - ov.i / 10) / 0.05;
+        if (u >= 1) continue;
+        var wgt = 1 - (u * u * (3 - 2 * u));
+        pos.x += (ov.p[0] - pos.x) * wgt;
+        pos.y += (ov.p[1] - pos.y) * wgt;
+        pos.z += (ov.p[2] - pos.z) * wgt;
+        ahead = ahead.clone();
+        ahead.x += (ov.l[0] - ahead.x) * wgt;
+        ahead.y += (ov.l[1] - ahead.y) * wgt;
+        ahead.z += (ov.l[2] - ahead.z) * wgt;
+      }
     }
     var fovWant = mob ? 12.8 : FOV;
     if (cam.fov !== fovWant){ cam.fov = fovWant; cam.updateProjectionMatrix(); }
@@ -948,7 +979,7 @@ function initGL(){
     if (cam.setViewOffset) cam.setViewOffset(w, h, w * (ar < 1 ? 0.07 : 0.30), h * (ar < 1 ? 0.11 : 0), w, h);
     renderer.toneMappingExposure = (mob ? 1.68 : 1.52) - holdMix * 0.14;
 
-    world.rotation.z = Math.sin(dp * 2) * 0.03;
+    world.rotation.z = Math.sin(dp * 2) * 0.03 + Math.sin(dp * 3) * 0.22;
 
     if (window.__tune){ key.intensity = window.__tune.key; amb.intensity = window.__tune.amb; if(window.__tune.hot!=null) hot.intensity = window.__tune.hot; if(window.__tune.col) body.color.setHex(window.__tune.col); if(window.__tune.rough!=null) body.roughness = window.__tune.rough; renderer.toneMappingExposure = window.__tune.exp; }
     renderer.render(scene, cam);
