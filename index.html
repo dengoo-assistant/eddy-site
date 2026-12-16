@@ -901,6 +901,13 @@ function initGL(){
     var EL = A[3] + (B[3] - A[3]) * e;
     var TY = A[4] + (B[4] - A[4]) * e;
 
+    /* two shots look into the drum's hole, where the key cannot reach: lift the light there */
+    var arNow = w / h;
+    var MK = 1;
+    if (arNow < 1){ var MOBILE_KEY = [1,1,1,1,1,2.6,2.6,1,1]; MK = MOBILE_KEY[si] || 1; }
+    key.intensity = 2.6 * MK;
+    hot.intensity = 700 * MK;
+
     /* drift with whole cycles over the 30s, so no frame is ever fully still */
     var dp = sceneT / 30 * Math.PI * 2;
     if (window.__pose){
@@ -915,7 +922,13 @@ function initGL(){
     /* a phone is much narrower, so the same pose over-crops: pull back to keep the framing */
     R *= 1.24;
     var ar = w / h;
-    if (ar < 1) R *= 1 + (1 - ar) * 1.6;
+    if (ar < 1){
+      R *= 1 + (1 - ar) * 1.6;
+      /* a phone crops harder, so a few shots need their own distance to stay in the 8-20% mass band */
+      var MOBILE_R = [1.00, 0.85, 1.00, 1.00, 1.32, 1.00, 1.00, 1.00, 1.00];
+      R *= MOBILE_R[si] || 1;
+
+    }
 
     R  *= 1 - 0.30 * holdMix;
     EL += 0.10 * holdMix;
