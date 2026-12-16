@@ -788,24 +788,24 @@ function initGL(){
   cam.lookAt(0, 0, 0);
 
   /* one source. everything else that used to light the scene is gone. */
-  var key = new T.DirectionalLight(0xffffff, 4.2);
+  var key = new T.DirectionalLight(0xffffff, 2.6);
   key.position.set(1.39, -0.5, 0.4);
   key.target.position.set(0, 0, 0);
   scene.add(key); scene.add(key.target);
   /* one small hot source, near the object, rides with the camera: this is the streak */
-  var hot = new T.PointLight(0xffffff, 1500, 0, 2);
+  var hot = new T.PointLight(0xffffff, 700, 0, 2);
   scene.add(hot);
   var amb = new T.AmbientLight(0x2a2a2a, 0.10);
   scene.add(amb);
 
   var world = new T.Group();
-  world.rotation.set(0, 0, 0);
-  world.position.set(0, 0, 0);
+  world.rotation.set(0, -0.25, -0.88);
+  world.position.set(0.15, 0, 0);
   scene.add(world);
 
   var body = new T.MeshPhysicalMaterial({
     color: 0x101013, metalness: 0.53, roughness: 0.44, envMapIntensity: 0,
-    clearcoat: 1, clearcoatRoughness: 0.1, fog: false, side: T.DoubleSide
+    clearcoat: 1, clearcoatRoughness: 0.1, fog: false
   });
   var limeEdge = new T.MeshStandardMaterial({
     color: 0x6f9418, metalness: 0.2, roughness: 0.4, envMapIntensity: 0,
@@ -826,37 +826,29 @@ function initGL(){
     return new T.LatheGeometry(pts, seg);
   }
 
-  /* a corridor: eleven discs strung along one axis, radii and tilts irregular,
-     so the camera can travel through them instead of orbiting one object */
   var CIRCLES = [
-    {z:-3.40, r:0.62, t: 0.20},
-    {z:-3.02, r:0.95, t:-0.16},
-    {z:-2.70, r:0.58, t: 0.28},
-    {z:-2.34, r:1.05, t:-0.10},
-    {z:-1.70, r:0.70, t: 0.34},
-    {z:-0.30, r:0.56, t:-0.30},
-    {z: 1.10, r:0.88, t: 0.14},
-    {z: 1.90, r:0.60, t:-0.22},
-    {z: 2.30, r:0.54, t: 0.26},
-    {z: 2.70, r:1.00, t:-0.12},
-    {z: 3.40, r:0.62, t: 0.18}
+    {x:-0.33, r:0.700, s:1},
+    {x: 0.00, r:0.688, s:1},
+    {x: 0.33, r:0.700, s:1}
   ];
+  var TILT = 0.37645527720451355;
   var circles = [];
   for (var i=0;i<CIRCLES.length;i++){
     var c = CIRCLES[i];
     var g = new T.Group();
-    var mesh = new T.Mesh(ringGeo(c.r, mobile?64:110, 0.26), body);
+    var mesh = new T.Mesh(ringGeo(c.r, mobile?90:170, 0.52), body);
     g.add(mesh);
-    var edge = new T.Mesh(new T.TorusGeometry(c.r + 0.004, 0.009, mobile?8:10, mobile?60:120), limeEdge);
+    var edge = new T.Mesh(new T.TorusGeometry(c.r + 0.004, 0.009, mobile?8:12, mobile?80:170), limeEdge);
     edge.rotation.x = Math.PI/2;
     g.add(edge);
-    g.rotation.x = Math.PI/2;      /* the disc faces down the corridor */
-    g.rotation.y = c.t;            /* each one tips a little off axis */
-    g.position.set(0, 0, c.z);
+    g.rotation.z = Math.PI/2;
+    g.position.set(c.x, 0.002, 0);
+    g.rotation.x = c.s * TILT;
     world.add(g);
-    circles.push({g:g, base:g.rotation.y, ph:0, dir:1});
+    circles.push({g:g, base:g.rotation.x, ph:0, dir:1});
   }
   world.scale.setScalar(5.6);
+  window.__dbg = {scene:scene, body:body, lime:limeEdge, circles:circles};
 
   var ptr = {x:0, y:0, tx:0, ty:0};
   window.addEventListener('pointermove', function(e){
@@ -872,108 +864,78 @@ function initGL(){
     new IntersectionObserver(function(es){ glVisible = es[0].isIntersecting; }, {rootMargin:'80px'}).observe(glHost);
   }
 
-  window.__mobK = [2.2,2.2,0.7,2.2,2.2,2.2,0.7,2.2,2.2,2.2];
-  var MOBOVR = [
-    {i:0.5, p:[  9.0,  2.5, -13.1], l:[  0.0,  0.0, -13.1]},
-    {i:1, p:[  7.0,  2.0,  -1.7], l:[  0.0,  0.0,  -1.7]},
-    {i:2, p:[  9.0,  3.0,  10.6], l:[  0.0,  0.0,  10.6]},
-    {i:3, p:[  6.0,  2.0,  15.1], l:[  0.0,  0.0,  15.1]},
-    {i:4, p:[ 14.0,  7.0,  30.0], l:[  0.0,  0.0,   0.0]},
-    {i:5, p:[  9.0,  3.0,  15.1], l:[  0.0,  0.0,  15.1]},
-    {i:6, p:[  3.2,  2.6,  17.8], l:[  0.0,  0.0,  15.1]},
-    {i:7, p:[  7.0,  4.0,  25.0], l:[  0.0,  0.0,  15.1]},
-    {i:8, p:[  0.0,  0.0,  20.5], l:[  0.0,  0.0, -19.0]},
-    {i:9, p:[  7.0,  4.5, -23.0], l:[  0.0,  0.0, -15.1]}
-  ];
-
   updateGL = function(dt){
     if (!glVisible) return;
     clock += dt;
     var hold = holding ? 1 : 0;
     push += (hold - push) * (1 - Math.exp(-dt * 2.2));
 
-    /* ---- the journey only exists while the page is held ----
-       idle: the camera sits still at the mouth of the corridor, nothing travels.
-       hold: it starts moving and keeps accelerating, so a ~9s press carries it through
-       the whole loop and the last third whips. release: it rewinds to the still frame. */
+    /* ---- 30s shot list: nine camera setups, loops seamlessly ----
+       each shot dwells, then a smootherstep move carries the camera into the next.
+       total azimuth travel is exactly 2*PI, so t=30 lands back on shot 1.
+       hold is a layer: it pulls the camera in and speeds the timeline, it does not restart. */
     if (window.__freezeT != null) sceneT = window.__freezeT;
     else if (holding){
+      /* ease-out from the instant of the press: fastest at t=0, then sustained travel */
       holdT += dt;
-      var ramp = Math.min(1, holdT / 6);
-      sceneT = (sceneT + dt * (1.2 + 3.3 * ramp)) % 30;
+      sceneT = (sceneT + dt * (9.0 * Math.exp(-holdT / 0.6) + 3.2)) % 30;
     } else {
       holdT = 0;
       if (sceneT > 0.001) sceneT = Math.max(0, sceneT - dt * 34);
     }
     holdMix += ((holding ? 1 : 0) - holdMix) * (1 - Math.exp(-dt * (holding ? 1.5 : 3.0)));
-    var dp = sceneT / 30 * Math.PI * 2;
-    var ar = w / h;
 
-    if (!window.__path){
-      var P = T.Vector3;
-      window.__path = new T.CatmullRomCurve3([
-        new P(  0.0,  0.6, -26.0),
-        new P(  0.9,  0.5, -20.0),
-        new P( -1.1, -0.6, -14.0),
-        new P(  1.2,  0.8,  -6.0),
-        new P( -1.2, -0.7,   2.0),
-        new P(  1.0,  0.7,  10.0),
-        new P( -0.6, -0.4,  17.0),
-        new P(  4.5,  2.0,  24.0),
-        new P( 11.0,  4.0,  18.0),
-        new P( 13.0,  2.6,   0.0),
-        new P( 10.0,  4.2, -18.0),
-        new P(  5.0,  2.2, -26.0)
-      ], true, 'catmullrom', 0.5);
+    var SHOTS = [
+      [ 0.0, 12.0, -0.550000,  0.26, 0.00],
+      [ 3.0, 11.8,  1.100000, -0.60, 0.10],
+      [ 6.4,  9.0,  1.600000,  0.30, 0.00],
+      [ 9.8, 10.0,  1.950000,  0.55, 0.40],
+      [13.4, 11.5,  3.300000,  0.60, 0.30],
+      [17.0, 13.5,  3.700000,  0.92, 0.00],
+      [20.6, 12.0,  4.200000,  0.35, 0.00],
+      [24.2, 17.0,  4.500000,  0.14, 0.00],
+      [27.2, 12.0,  5.733185,  0.26, 0.00],
+      [30.0, 12.0,  5.733185,  0.26, 0.00]
+    ];
+    var si = 0;
+    while (si < SHOTS.length - 2 && sceneT >= SHOTS[si + 1][0]) si++;
+    var A = SHOTS[si], B = SHOTS[si + 1];
+    var u = (sceneT - A[0]) / Math.max(0.001, B[0] - A[0]);
+    var e = u < 0.20 ? 0 : (u > 0.80 ? 1 : (function(x){ return x*x*x*(x*(x*6-15)+10); })((u - 0.20) / 0.60));
+
+    var R  = A[1] + (B[1] - A[1]) * e;
+    var TH = A[2] + (B[2] - A[2]) * e;
+    var EL = A[3] + (B[3] - A[3]) * e;
+    var TY = A[4] + (B[4] - A[4]) * e;
+
+    /* drift with whole cycles over the 30s, so no frame is ever fully still */
+    var dp = sceneT / 30 * Math.PI * 2;
+    if (window.__pose){
+      R = window.__pose[0]; TH = window.__pose[1]; EL = window.__pose[2]; TY = window.__pose[3];
+    } else {
+      R  *= 1 + 0.022 * Math.sin(dp * 2 + 0.7);
+      TH += 0.045 * Math.sin(dp + 1.9);
+      EL += 0.022 * Math.sin(dp * 3);
+      TY += 0.10 * Math.sin(dp * 2 + 2.4);
     }
-    var mob = ar < 1;
-    var path = window.__path;
-    var t0 = (sceneT / 30) % 1;
-    var t1 = (t0 + 0.022) % 1;
-    var pos = path.getPointAt(t0);
-    var ahead = path.getPointAt(t1);
-    if (mob){
-      /* the phone frame is a narrow vertical slice of the same journey. pulling the camera
-         back along its own aim keeps the stage readable in the slice; the per-stage factor
-         is tuned so no stage is empty and none is filled wall to wall. */
-      var Kt = window.__mobK || null;
-      var kk = Kt ? (Kt[Math.min(9, Math.floor(t0 * 10))] || 1) : 1;
-      pos = new T.Vector3(ahead.x + (pos.x - ahead.x) * kk,
-                          ahead.y + (pos.y - ahead.y) * kk,
-                          ahead.z + (pos.z - ahead.z) * kk);
-      /* two stages need their own camera point, not just a distance: the gap between the
-         clusters and the return leg, where the path only sees dark grazing faces. the
-         weight eases to zero at the stage edges, so the travel stays continuous. */
-      for (var oi = 0; oi < MOBOVR.length; oi++){
-        var ov = MOBOVR[oi];
-        var u = Math.abs(t0 - ov.i / 10) / 0.05;
-        if (u >= 1) continue;
-        var wgt = 1 - (u * u * (3 - 2 * u));
-        pos.x += (ov.p[0] - pos.x) * wgt;
-        pos.y += (ov.p[1] - pos.y) * wgt;
-        pos.z += (ov.p[2] - pos.z) * wgt;
-        ahead = ahead.clone();
-        ahead.x += (ov.l[0] - ahead.x) * wgt;
-        ahead.y += (ov.l[1] - ahead.y) * wgt;
-        ahead.z += (ov.l[2] - ahead.z) * wgt;
-      }
-    }
-    var fovWant = mob ? 12.8 : FOV;
-    if (cam.fov !== fovWant){ cam.fov = fovWant; cam.updateProjectionMatrix(); }
+
+    /* a phone is much narrower, so the same pose over-crops: pull back to keep the framing */
+    R *= 1.24;
+    var ar = w / h;
+    if (ar < 1) R *= 1 + (1 - ar) * 1.6;
+
+    R  *= 1 - 0.30 * holdMix;
+    EL += 0.10 * holdMix;
 
     ptr.x += (ptr.tx - ptr.x) * Math.min(1, 0.01 * (dt * 60));
     ptr.y += (ptr.ty - ptr.y) * Math.min(1, 0.01 * (dt * 60));
 
-    cam.position.set(pos.x + ptr.x * 0.35, pos.y + ptr.y * 0.30, pos.z);
-    if (holdMix > 0.001){
-      /* hold pushes toward the corridor axis, deeper into the space */
-      cam.position.x *= 1 - 0.45 * holdMix;
-      cam.position.y *= 1 - 0.45 * holdMix;
-    }
-    /* aim mostly along the travel, pulled toward the corridor axis, so the structure
-       stays in frame even when the path swings out wide */
-    cam.lookAt(ahead.x * 0.32 + ptr.x * 0.15, ahead.y * 0.40 + 0.15, ahead.z);
-    /* the key rides with the camera, 34 degrees off axis and above, so every leg is lit
+    var ce = Math.cos(EL);
+    cam.position.x = Math.cos(TH) * R * ce + ptr.x * 0.35;
+    cam.position.y = Math.sin(EL) * R + ptr.y * 0.30;
+    cam.position.z = Math.sin(TH) * R * ce;
+    cam.lookAt(ptr.x * 0.15, TY, 0);
+    /* the key rides with the camera, 34 degrees off axis and above, so every shot is lit
        from the same place relative to the viewer instead of going dark on the far side */
     var lx = cam.position.x * 0.83 - cam.position.z * 0.56;
     var lz = cam.position.x * 0.56 + cam.position.z * 0.83;
@@ -982,9 +944,12 @@ function initGL(){
     var hz = cam.position.x * 0.30 + cam.position.z * 0.55;
     hot.position.set(hx, cam.position.y * 0.55 + 1.2, hz);
     if (cam.setViewOffset) cam.setViewOffset(w, h, w * (ar < 1 ? 0.07 : 0.30), h * (ar < 1 ? 0.11 : 0), w, h);
-    renderer.toneMappingExposure = (mob ? 1.68 : 1.52) - holdMix * 0.14;
+    renderer.toneMappingExposure = 1.52 - holdMix * 0.14;
 
-    world.rotation.z = Math.sin(dp * 2) * 0.03 + Math.sin(dp * 3) * 0.22;
+    world.rotation.x = Math.sin(dp) * 0.05 + holdMix * 0.06;
+    world.rotation.y = -0.25 + Math.sin(dp + 1.1) * 0.04;
+    world.rotation.z = -0.88 + Math.sin(dp * 2) * 0.05 + holdMix * 0.12;
+    for (var k=0;k<circles.length;k++) circles[k].g.rotation.x = circles[k].base;
 
     if (window.__tune){ key.intensity = window.__tune.key; amb.intensity = window.__tune.amb; if(window.__tune.hot!=null) hot.intensity = window.__tune.hot; if(window.__tune.col) body.color.setHex(window.__tune.col); if(window.__tune.rough!=null) body.roughness = window.__tune.rough; renderer.toneMappingExposure = window.__tune.exp; }
     renderer.render(scene, cam);
