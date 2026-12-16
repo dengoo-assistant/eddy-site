@@ -37,7 +37,7 @@
   var scene = new THREE.Scene();
   var cam = new THREE.PerspectiveCamera(11.133, window.innerWidth / window.innerHeight, 0.1, 200);
   cam.position.set(0.10, 0.05, 2.35);
-  cam.lookAt(0.28, -0.22, 0);
+  cam.lookAt(0.20, -0.10, 0);
 
   var mat = new THREE.MeshStandardMaterial({
     color: 0xff5cbb, metalness: 0.53, roughness: 0.6, envMapIntensity: 0
@@ -64,7 +64,7 @@
     {r:0.5070, p:[ 0.36590,  0.00498, -0.00692], t:-0.774}
   ];
   var group = new THREE.Group();
-  group.position.set(0.30, -0.24, 0.00126);
+  group.position.set(0.62, -0.46, 0.00126);
   scene.add(group);
   var rings = [];
   for (var i = 0; i < RINGS.length; i++){
