@@ -788,11 +788,14 @@ function initGL(){
   cam.lookAt(0, 0, 0);
 
   /* one source. everything else that used to light the scene is gone. */
-  var key = new T.DirectionalLight(0xffffff, 3.6);
+  var key = new T.DirectionalLight(0xffffff, 2.6);
   key.position.set(1.39, -0.5, 0.4);
   key.target.position.set(0, 0, 0);
   scene.add(key); scene.add(key.target);
-  var amb = new T.AmbientLight(0x2b3038, 0.62);
+  /* one small hot source, near the object, rides with the camera: this is the streak */
+  var hot = new T.PointLight(0xffffff, 700, 0, 2);
+  scene.add(hot);
+  var amb = new T.AmbientLight(0x2a2a2a, 0.10);
   scene.add(amb);
 
   var world = new T.Group();
@@ -801,12 +804,12 @@ function initGL(){
   scene.add(world);
 
   var body = new T.MeshPhysicalMaterial({
-    color: 0x4a4a55, metalness: 0.32, roughness: 0.50, envMapIntensity: 0,
+    color: 0x101013, metalness: 0.53, roughness: 0.44, envMapIntensity: 0,
     clearcoat: 1, clearcoatRoughness: 0.1, fog: false
   });
   var limeEdge = new T.MeshStandardMaterial({
-    color: 0x8fbf1f, metalness: 0.2, roughness: 0.4, envMapIntensity: 0,
-    emissive: 0x243305, emissiveIntensity: 0.45, fog: false
+    color: 0x6f9418, metalness: 0.2, roughness: 0.4, envMapIntensity: 0,
+    emissive: 0x86b832, emissiveIntensity: 0.55, fog: false
   });
 
   /* a washer profile revolved into a smooth ring: outer radius r, hole at 0.72r, 0.2 thick */
@@ -835,7 +838,8 @@ function initGL(){
     var g = new T.Group();
     var mesh = new T.Mesh(ringGeo(c.r, mobile?90:170, 0.52), body);
     g.add(mesh);
-    var edge = new T.Mesh(new T.TorusGeometry(c.r*0.995, 0.0045, mobile?6:10, mobile?80:170), limeEdge);
+    var edge = new T.Mesh(new T.TorusGeometry(c.r + 0.004, 0.009, mobile?8:12, mobile?80:170), limeEdge);
+    edge.rotation.x = Math.PI/2;
     g.add(edge);
     g.rotation.z = Math.PI/2;
     g.position.set(c.x, 0.002, 0);
@@ -844,6 +848,7 @@ function initGL(){
     circles.push({g:g, base:g.rotation.x, ph:0, dir:1});
   }
   world.scale.setScalar(5.6);
+  window.__dbg = {scene:scene, body:body, lime:limeEdge, circles:circles};
 
   var ptr = {x:0, y:0, tx:0, ty:0};
   window.addEventListener('pointermove', function(e){
@@ -910,7 +915,7 @@ function initGL(){
     /* a phone is much narrower, so the same pose over-crops: pull back to keep the framing */
     R *= 1.24;
     var ar = w / h;
-    if (ar < 1) R *= 1 + (1 - ar) * 1.35;
+    if (ar < 1) R *= 1 + (1 - ar) * 1.6;
 
     R  *= 1 - 0.30 * holdMix;
     EL += 0.10 * holdMix;
@@ -928,6 +933,9 @@ function initGL(){
     var lx = cam.position.x * 0.83 - cam.position.z * 0.56;
     var lz = cam.position.x * 0.56 + cam.position.z * 0.83;
     key.position.set(lx, Math.max(2.5, cam.position.y * 0.5 + 8.5), lz);
+    var hx = cam.position.x * 0.55 - cam.position.z * 0.30;
+    var hz = cam.position.x * 0.30 + cam.position.z * 0.55;
+    hot.position.set(hx, cam.position.y * 0.55 + 1.2, hz);
     if (cam.setViewOffset) cam.setViewOffset(w, h, w * (ar < 1 ? 0.07 : 0.30), h * (ar < 1 ? 0.11 : 0), w, h);
     renderer.toneMappingExposure = 1.52 - holdMix * 0.14;
 
@@ -936,7 +944,7 @@ function initGL(){
     world.rotation.z = -0.88 + Math.sin(dp * 2) * 0.05 + holdMix * 0.12;
     for (var k=0;k<circles.length;k++) circles[k].g.rotation.x = circles[k].base;
 
-    if (window.__tune){ key.intensity = window.__tune.key; amb.intensity = window.__tune.amb; body.color.setHex(window.__tune.col); renderer.toneMappingExposure = window.__tune.exp; }
+    if (window.__tune){ key.intensity = window.__tune.key; amb.intensity = window.__tune.amb; if(window.__tune.hot!=null) hot.intensity = window.__tune.hot; if(window.__tune.col) body.color.setHex(window.__tune.col); if(window.__tune.rough!=null) body.roughness = window.__tune.rough; renderer.toneMappingExposure = window.__tune.exp; }
     renderer.render(scene, cam);
     if (bctx) bctx.drawImage(renderer.domElement, 0, 0, bcv.width, bcv.height);
   };
