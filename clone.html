@@ -88,7 +88,16 @@
   }
   var pgeo = new THREE.BufferGeometry();
   pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  var pmat = new THREE.PointsMaterial({color: 0xffffff, size: 0.1, transparent: true, opacity: 0.25, depthWrite: false});
+  /* a soft round sprite, so the dust reads as specks and not as squares */
+  var dc = document.createElement('canvas'); dc.width = dc.height = 64;
+  var dctx = dc.getContext('2d');
+  var grd = dctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  dctx.fillStyle = grd; dctx.fillRect(0, 0, 64, 64);
+  var dtex = new THREE.CanvasTexture(dc);
+  var pmat = new THREE.PointsMaterial({color: 0xffffff, size: 0.022, map: dtex, transparent: true, opacity: 0.25, depthWrite: false, sizeAttenuation: true});
   var points = new THREE.Points(pgeo, pmat);
   scene.add(points);
 
