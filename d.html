@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eddy — directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0A0A0B; --lime:#C9FF3D; --paper:#F4F3EF;
+    --sans:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);overflow:hidden}
+  #gl{position:fixed;inset:0}
+  .mark{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(46vw,560px);pointer-events:none;
+        mix-blend-mode:difference;opacity:.92;z-index:3}
+  .mark svg{width:100%;height:auto;display:block}
+  .mark svg *{fill:var(--paper)!important}
+  .tag{position:fixed;left:24px;bottom:20px;font:11px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8d8d86;z-index:4}
+  .tag b{color:var(--lime);font-weight:500}
+  .hint{position:fixed;right:24px;bottom:20px;font:11px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8d8d86;z-index:4}
+  .vig{position:fixed;inset:0;pointer-events:none;z-index:2;
+       background:radial-gradient(120% 90% at 50% 50%, transparent 38%, rgba(10,10,11,.86) 100%)}
+</style>
+</head>
+<body>
+<div id="gl"></div>
+<div class="vig"></div>
+<div class="mark" id="mark"></div>
+<div class="tag" id="tag"></div>
+<div class="hint">press and hold</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const params = new URLSearchParams(location.search);
+const C = params.get('c') || '1';
+const LOCKUP = 'identity/02-counter-lockup.svg';
+
+document.getElementById('mark').innerHTML = '<img src="' + LOCKUP + '" alt="eddy" style="width:100%;filter:invert(1) brightness(1.05)">';
+
+const TAGS = {
+  '1': '<b>01</b> · the filament',
+  '2': '<b>02</b> · two currents',
+  '3': '<b>03</b> · the eye'
+};
+document.getElementById('tag').innerHTML = TAGS[C] || TAGS['1'];
+
+const host = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x0A0A0B, 1);
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 400);
+camera.position.set(0, 0, 26);
+
+const INK = new THREE.Color(0x2b2b30);
+const LIME = new THREE.Color(0xC9FF3D);
+
+/* ---------- 01 the filament: a vortex of short ink filaments, lime on a few ---------- */
+function buildFilaments(){
+  const N = 1400, verts = [], colors = [], seed = [];
+  const R0 = 16;
+  for (let i = 0; i < N; i++){
+    const a0 = Math.random() * Math.PI * 2;
+    const r = 1.2 + Math.pow(Math.random(), 0.55) * R0;
+    const len = 0.06 + 0.12 * (1 - r / R0);
+    const seg = 6;
+    for (let s = 0; s < seg; s++){
+      const t0 = s / seg, t1 = (s + 1) / seg;
+      const aa = a0 + (t0 * len) * 6 / (0.4 + r * 0.12);
+      const ab = a0 + (t1 * len) * 6 / (0.4 + r * 0.12);
+      verts.push(Math.cos(aa) * r, Math.sin(aa) * r, (Math.random() - 0.5) * 0.6);
+      verts.push(Math.cos(ab) * r, Math.sin(ab) * r, (Math.random() - 0.5) * 0.6);
+      const lime = (i % 34 === 0);
+      const c = lime ? LIME : INK;
+      colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+    }
+    seed.push(r, a0);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const m = new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:0.85, blending:THREE.AdditiveBlending});
+  return {obj:new THREE.LineSegments(g, m), base:g.attributes.position.array.slice(0)};
+}
+
+/* ---------- 02 two currents: opposing streams that curl into a standing eddy ---------- */
+function buildCurrents(){
+  const LINES = 220, SEG = 90, verts = [], colors = [];
+  for (let i = 0; i < LINES; i++){
+    const side = i % 2 ? 1 : -1;
+    const y0 = (Math.random() - 0.5) * 20;
+    const lime = (i % 26 === 0);
+    const c = lime ? LIME : INK;
+    for (let s = 0; s < SEG; s++){
+      const p0 = s / SEG, p1 = (s + 1) / SEG;
+      const f = (p) => {
+        const x = (p - 0.5) * 46;
+        const swirl = Math.exp(-Math.pow(x / 9, 2));
+        const y = y0 + side * swirl * Math.sin(p * Math.PI * 2) * 6.2 + Math.sin(p * 7 + i) * 0.4;
+        const z = swirl * Math.cos(p * Math.PI * 2) * 5.0;
+        return [x, y, z];
+      };
+      const a = f(p0), b = f(p1);
+      verts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const m = new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:0.9, blending:THREE.AdditiveBlending});
+  return {obj:new THREE.LineSegments(g, m), base:g.attributes.position.array.slice(0)};
+}
+
+/* ---------- 03 the eye: a dense ink field with a still centre the name sits in ---------- */
+function buildEye(){
+  const N = 26000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++){
+    const a = Math.random() * Math.PI * 2;
+    const r = 2.0 + Math.pow(Math.random(), 0.7) * 17;
+    const jitter = (Math.random() - 0.5) * (0.5 + r * 0.12);
+    pos[i*3]   = Math.cos(a) * (r + jitter);
+    pos[i*3+1] = Math.sin(a) * (r + jitter) * 0.92;
+    pos[i*3+2] = (Math.random() - 0.5) * 1.6;
+    const lime = Math.random() < 0.02;
+    const c = lime ? LIME : INK;
+    col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.PointsMaterial({size:0.045, vertexColors:true, transparent:true, opacity:0.9,
+                                      blending:THREE.AdditiveBlending, depthWrite:false});
+  return {obj:new THREE.Points(g, m), base:pos.slice(0)};
+}
+
+const built = C === '2' ? buildCurrents() : (C === '3' ? buildEye() : buildFilaments());
+scene.add(built.obj);
+
+let holding = false, energy = 0, t = 0;
+document.body.addEventListener('pointerdown', e => { holding = true; e.preventDefault(); });
+window.addEventListener('pointerup', () => { holding = false; });
+window.addEventListener('pointercancel', () => { holding = false; });
+
+const clock = new THREE.Clock();
+function frame(){
+  const dt = Math.min(0.05, clock.getDelta());
+  t += dt;
+  const want = holding ? 1 : 0;
+  energy += (want - energy) * (1 - Math.exp(-dt * (holding ? 3.4 : 2.2)));
+
+  const spin = (C === '2' ? 0.10 : 0.16) + energy * (C === '2' ? 2.6 : 3.4);
+  built.obj.rotation.z += spin * dt;
+  built.obj.rotation.x = Math.sin(t * 0.12) * 0.06 + energy * 0.12;
+
+  if (C === '1'){
+    const arr = built.obj.geometry.attributes.position.array, base = built.base;
+    const k = 1 - energy * 0.42;
+    for (let i = 0; i < arr.length; i += 3){
+      arr[i]   = base[i]   * k;
+      arr[i+1] = base[i+1] * k;
+      arr[i+2] = base[i+2];
+    }
+    built.obj.geometry.attributes.position.needsUpdate = true;
+    built.obj.material.opacity = 0.85 - energy * 0.12;
+  } else if (C === '3'){
+    const arr = built.obj.geometry.attributes.position.array, base = built.base;
+    const k = 1 - energy * 0.30;
+    for (let i = 0; i < arr.length; i += 3){
+      arr[i]   = base[i]   * k;
+      arr[i+1] = base[i+1] * k;
+      arr[i+2] = base[i+2];
+    }
+    built.obj.geometry.attributes.position.needsUpdate = true;
+  } else {
+    built.obj.scale.set(1 + energy * 0.06, 1 + energy * 0.22, 1 + energy * 0.4);
+    built.obj.material.opacity = 0.9;
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+window.__dirEnergy = v => { energy = v; };
+</script>
+</body>
+</html>
