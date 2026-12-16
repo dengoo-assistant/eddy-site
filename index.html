@@ -857,7 +857,6 @@ function initGL(){
     circles.push({g:g, base:g.rotation.y, ph:0, dir:1});
   }
   world.scale.setScalar(5.6);
-  window.__dbg = {scene:scene, body:body, lime:limeEdge, circles:circles};
 
   var ptr = {x:0, y:0, tx:0, ty:0};
   window.addEventListener('pointermove', function(e){
