@@ -127,6 +127,11 @@ loader.load('models/part1.glb', (gltf) => {
     const box = new THREE.Box3();
     for (const c of circles) box.expandByObject(c);
     const centre = box.getCenter(new THREE.Vector3());
+    /* their frame holds only two or three broad curves, so the eye sits close to the
+       cluster: keep their camera direction, move it in along that line */
+    const dir = p.clone().sub(centre).normalize();
+    const radius = box.getBoundingSphere(new THREE.Sphere()).radius;
+    camera.position.copy(centre).addScaledVector(dir, radius * 1.15);
     camera.lookAt(centre);
     window.__cloneDebug = {cam: p.toArray().map(v => +v.toFixed(2)), centre: centre.toArray().map(v => +v.toFixed(2)), n: circles.length};
   }
