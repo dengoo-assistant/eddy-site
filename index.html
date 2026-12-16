@@ -758,7 +758,7 @@ function initGL(){
   renderer.setSize(w, h, false);
   renderer.setClearColor(0x060708, 0);
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.62;
+  renderer.toneMappingExposure = 1.42;
   glHost.appendChild(renderer.domElement);
 
   /* bloom: the frame copied into a quarter-size canvas, blurred and screened over by CSS.
@@ -783,7 +783,7 @@ function initGL(){
   /* their lens: 11.133° vertical — a long telephoto, which is what flattens the depth */
   var FOV = 11.133;
   var cam = new T.PerspectiveCamera(FOV, w/h, 1, 400);
-  var DIST = 47, DIST_HOLD = 42;
+  var DIST = 15.5, DIST_HOLD = 10.5;
   cam.position.set(0, 0, DIST);
   cam.lookAt(0, 0, 0);
 
@@ -799,7 +799,7 @@ function initGL(){
   scene.add(spot); scene.add(spot.target);
 
   /* a close white light so the polished ink throws a hot streak */
-  var hot = new T.PointLight(0xffffff, 330, 34, 2);
+  var hot = new T.PointLight(0xffffff, 150, 34, 2);
   hot.position.set(1.7, 1.6, 3.4);
   scene.add(hot);
 
@@ -811,7 +811,7 @@ function initGL(){
 
   var world = new T.Group();
   world.rotation.set(0, -0.25, -0.88);
-  world.position.set(0.85, 0, 0);
+  world.position.set(0.15, 0, 0);
   scene.add(world);
 
   var body = new T.MeshPhysicalMaterial({
@@ -903,7 +903,7 @@ function initGL(){
     if (!holding && wasHolding){ rewinding = true; rwFrom = pathT; rwTo = Math.max(0, pathT - 1.5); rwT = 0; }
     wasHolding = holding;
     if (holding){
-      pathT = Math.min(9, (performance.now() - (window.holdStartMs || performance.now())) / 1000);
+      pathT = (window.__freezeT != null) ? window.__freezeT : Math.min(9, (performance.now() - (window.holdStartMs || performance.now())) / 1000);
     } else if (rewinding){
       rwT += dt;
       var q = Math.min(1, rwT / 1.5);
@@ -922,11 +922,11 @@ function initGL(){
     ptr.y += (ptr.ty - ptr.y) * Math.min(1, 0.01 * (dt * 60));
 
     var drift = Math.sin(clock * 0.11) * 0.30 + Math.sin(clock * 0.047) * 0.18;
-    cam.position.x = Math.sin(ang) * 6.4 + ptr.x * 1.0 + drift * (1 - kk);
-    cam.position.y = 0.35 + kk * 3.6 + ptr.y * 0.7;
-    cam.position.z = DIST - kk * 15.5;
-    cam.lookAt(Math.sin(ang) * 1.15, 0.15 + kk * 1.35, 0);
-    renderer.toneMappingExposure = 1.62 - kk * 0.25;
+    cam.position.x = Math.sin(ang) * 2.6 + ptr.x * 0.6 + drift * (1 - kk);
+    cam.position.y = 0.35 + kk * 1.7 + ptr.y * 0.5;
+    cam.position.z = DIST - kk * (DIST - DIST_HOLD);
+    cam.lookAt(Math.sin(ang) * 0.5, 0.12 + kk * 0.7, 0);
+    renderer.toneMappingExposure = 1.42 - kk * 0.16;
 
     world.rotation.z = -0.88 + Math.sin(clock * 0.16) * 0.02 + kk * 0.42;
     world.rotation.y = -0.25 + Math.sin(clock * 0.11) * 0.02;
@@ -1284,6 +1284,8 @@ window.addEventListener('load', function(){
   sync();
   if(mq.addEventListener) mq.addEventListener('change',sync); else mq.addListener(sync);
 })();
+
+window.__seekHold = function(t){ window.holdStartMs = performance.now() - t*1000; };
 
 window.addEventListener('scroll', onScroll, {passive:true});
 requestAnimationFrame(tick);
