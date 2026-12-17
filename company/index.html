@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>eddy / software company</title>
 <meta name="description" content="eddy is a software company. We build products, platforms and the systems underneath them.">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="alternate" hreflang="ar" href="ar/">
+<link rel="alternate" hreflang="x-default" href="./">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230B0B0C'/><circle cx='16' cy='16' r='7' fill='%23C9FF3D'/></svg>">
 <meta name="theme-color" content="#0B0B0C">
 <meta property="og:title" content="eddy / software company">
@@ -239,6 +242,61 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   .why{grid-template-columns:1fr;gap:26px}
   footer{padding:44px 18px 26px}
 }
+
+/* ---------- language switch ---------- */
+.hright{display:flex;align-items:center;gap:18px;color:var(--dim2)}
+.hright #secind{color:var(--dim)}
+.hright .hzone{opacity:.45}
+.lang{display:flex;align-items:center}
+.lang a{color:var(--dim2);padding:0 8px;transition:color .3s;letter-spacing:.12em}
+.lang a:hover{color:var(--paper)}
+.lang a.on{color:var(--lime)}
+.lang a+a{border-left:1px solid var(--rule)}
+@media(max-width:900px){
+  .hright{gap:0}
+  #secind,.hright .hzone{display:none}
+  .lang a{padding:0 9px;font-size:11px}
+}
+
+/* ---------- arabic / rtl ---------- */
+[dir="rtl"]{--sans:'IBM Plex Sans Arabic','Bricolage Grotesque',system-ui,sans-serif;
+  --mono:'IBM Plex Sans Arabic','JetBrains Mono',ui-monospace,monospace}
+[dir="rtl"] .mono{letter-spacing:0;text-transform:none;font-size:12px}
+[dir="rtl"] .idx{unicode-bidi:isolate;direction:ltr}
+[dir="rtl"] h2{line-height:1.34;letter-spacing:0;max-width:26ch}
+[dir="rtl"] .studio p,[dir="rtl"] .cap p,[dir="rtl"] .step p,[dir="rtl"] .wclose p,
+[dir="rtl"] .cmprow span:nth-child(2),[dir="rtl"] .cmprow span:nth-child(3),
+[dir="rtl"] .whylede,[dir="rtl"] .nrow,[dir="rtl"] .cinfo .row,[dir="rtl"] .fact{line-height:1.85}
+[dir="rtl"] .bigmail{line-height:1.42;letter-spacing:0}
+[dir="rtl"] .hero .tag p{letter-spacing:0;line-height:1.7;max-width:36ch}
+[dir="rtl"] .cap h3,[dir="rtl"] .step h4,[dir="rtl"] .cmprow .opt,[dir="rtl"] .proj .nm{letter-spacing:0}
+[dir="rtl"] h2 em{font-weight:700}
+[dir="rtl"] #clock{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] .tags span{font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em}
+[dir="rtl"] .tags span,[dir="rtl"] .cap ul,[dir="rtl"] .cinfo .row b,[dir="rtl"] .fact b,
+[dir="rtl"] .fbot,[dir="rtl"] nav{letter-spacing:0}
+[dir="rtl"] .wm{direction:ltr;justify-content:flex-end;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+[dir="rtl"] .fwm{direction:ltr;text-align:right;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+[dir="rtl"] .hero .tag{margin-top:56px}
+[dir="rtl"] .hero .tag .r{text-align:left}
+[dir="rtl"] #ihint{right:auto;left:40px}
+[dir="rtl"] #prog{transform-origin:right}
+[dir="rtl"] .pfill{transform-origin:right}
+[dir="rtl"] nav a::after{left:auto;right:0;transform-origin:right}
+[dir="rtl"] .cap::before{background:linear-gradient(270deg,rgba(201,255,61,.07),transparent)}
+[dir="rtl"] .proj:hover .nm{transform:translateX(-16px)}
+[dir="rtl"] .proj .mark{right:auto;left:0;transform:translateX(8px)}
+[dir="rtl"] .proj:hover .mark{transform:none}
+[dir="rtl"] .proj .sweep,[dir="rtl"] [data-a="line"]{transform-origin:right}
+[dir="rtl"] .pline,[dir="rtl"] .rail0{left:auto;right:0}
+[dir="rtl"] .step .tick{left:auto;right:0}
+[dir="rtl"] .cmprow.eddy{background:linear-gradient(270deg,rgba(201,255,61,.07),rgba(201,255,61,0) 70%)}
+[dir="rtl"] .field label{left:auto;right:0}
+[dir="rtl"] .field input,[dir="rtl"] .field textarea{text-align:right}
+[dir="rtl"] .words span{padding-bottom:.18em;margin-bottom:-.18em}
+[dir="rtl"] .band span{direction:rtl}
+[dir="rtl"] .lang a+a{border-left:0;border-right:1px solid var(--rule)}
+@media(max-width:900px){[dir="rtl"] #ihint{left:18px;right:auto}}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.001s!important}
 }
@@ -263,7 +321,7 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
 <header id="hdr">
   <div class="lg"><img src="../identity/02-counter-lockup.svg" alt="eddy"></div>
   <nav class="mono"><a href="#studio">studio</a><a href="#capabilities">capabilities</a><a href="#work">work</a><a href="#process">process</a><a href="#contact">contact</a></nav>
-  <div class="hmeta mono"><span id="secind">00 / intro</span><span style="opacity:.45;margin-left:14px">cairo · utc+2</span></div>
+  <div class="hright mono"><span id="secind">00 / intro</span><span class="hzone">cairo · utc+2</span><span class="lang"><a href="./" data-lang="en" class="on">EN</a><a href="ar/" data-lang="ar">AR</a></span></div>
 </header>
 
 <div id="rail"></div>
@@ -725,6 +783,18 @@ form.addEventListener('submit',function(ev){
   fnote.textContent='brief ready, copied to your clipboard';
   targetE=1.4; setTimeout(function(){ targetE=0.14; }, 700);
 });
+
+/* ---------------- language ---------------- */
+(function(){
+  var LK='eddy-lang', pref=null;
+  document.querySelectorAll('.lang a').forEach(function(a){
+    a.addEventListener('click',function(){ try{ localStorage.setItem(LK,a.getAttribute('data-lang')); }catch(e){} });
+  });
+  try{ pref=localStorage.getItem(LK); }catch(e){}
+  if(pref==='ar' && document.documentElement.getAttribute('lang')!=='ar'){
+    location.replace('ar/'+location.search+location.hash);
+  }
+})();
 
 /* ---------------- misc ---------------- */
 addEventListener('visibilitychange',function(){ if(document.hidden){ sceneOn=false; } else if(!sceneOn && document.getElementById('pre').style.display==='none'){ sceneOn=true; lastT=performance.now(); requestAnimationFrame(drawScene);} });
