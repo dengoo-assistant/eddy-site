@@ -461,58 +461,60 @@ var W=0,H=0,DPR=Math.min(1.6,devicePixelRatio||1);
 function rs(){W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
 rs();addEventListener('resize',function(){rs();});
 
-var COUNT = isM? 460 : 1150;
+var COUNT = isM? 520 : 1200;
 var ST=[];
+var ZMIN=-24, ZMAX=6;
 function build(){
   ST=[];
   for(var i=0;i<COUNT;i++){
-    var r=0.35+Math.pow(Math.random(),.65)*3.6;
-    ST.push({a:Math.random()*6.2832, r:r, y:(Math.random()-.5)*11, len:.18+Math.random()*.9,
-      lm:Math.random()<.055, w:.5+Math.random()*.9, spd:.6+ .9/(0.6+r)});
+    ST.push({a:Math.random()*6.2832, r:0.30+Math.pow(Math.random(),.62)*3.3,
+      z:ZMIN+Math.random()*(ZMAX-ZMIN), len:.20+Math.random()*.85,
+      lm:Math.random()<.06, w:.5+Math.random()*.9, spd:.75+.8/(0.7+Math.random()*3)});
   }
 }
 build();
 
 var camZ=16, camX=0, camY=0, ang=0, energy=0.12, targetE=0.12, sceneOn=false;
-var introT=0, introDone=false, INTRO=30;
-var hold=false;
+var introT=0, introDone=false, INTRO=30, canvasFade=1, hold=false;
 
-function project(x,y,z){
-  var d=z-camZ; if(d<0.25) return null;
-  var f=H*0.85/d;
-  return {x:W/2+(x-camX)*f, y:H/2+(y-camY)*f, s:f, d:d};
-}
 function drawScene(now){
   if(!sceneOn) return;
   var dt=Math.min(.05,(now-lastT)/1000); lastT=now;
-  if(!reduce){
-    if(!introDone){
-      introT+=dt;
-      var t=introT;
-      if(t<8){ camZ=16-5*(t/8); targetE=.35+.35*(t/8); }
-      else if(t<19){ var k=(t-8)/11; camZ=11-8.8*(k*k*(3-2*k)); targetE=.7+1.1*k; }
-      else if(t<24){ var k2=(t-19)/5; camZ=2.2-8.2*(k2*k2); targetE=1.8; }
-      else { introDone=true; camZ=16; targetE=.14; }
-    } else {
-      camZ += (14.5-camZ)*Math.min(1,dt*2.2);
-    }
-  } else if(!introDone){ introT=INTRO; introDone=true; camZ=14.5; }
+  if(!introDone){
+    if(reduce){ introT=INTRO; }
+    else introT+=dt;
+    var t=introT;
+    if(t<8){ camZ=16-6*(t/8); targetE=.30+.30*(t/8); }
+    else if(t<19){ var k=(t-8)/11; camZ=10-8*(k*k*(3-2*k)); targetE=.6+1.0*k; }
+    else if(t<24){ var k2=(t-19)/5; camZ=2-10*(k2*k2); targetE=1.9; }
+    else { introDone=true; camZ=14.5; targetE=.15; canvasFade=0; }
+  } else {
+    camZ += (14.5-camZ)*Math.min(1,dt*2.4);
+  }
+  canvasFade += (1-canvasFade)*Math.min(1,dt*2.0);
   energy += (targetE-energy)*Math.min(1,dt*(targetE>energy?3.6:2.0));
-  ang += dt*(0.10+energy*2.6);
-  camX = Math.sin(now*0.00013)*0.35; camY = Math.cos(now*0.00017)*0.22;
+  ang += dt*(0.10+energy*2.7);
+  camX=Math.sin(now*0.00013)*0.30; camY=Math.cos(now*0.00017)*0.20;
+
   cx.clearRect(0,0,innerWidth,innerHeight);
-  var lw=cx;
+  var f0=H*0.9;
   for(var i=0;i<ST.length;i++){
     var p=ST[i];
+    var d=camZ-p.z;
+    if(d<0.28){ p.z=ZMIN+Math.random()*(ZMAX-ZMIN); d=camZ-p.z; if(d<0.28) continue; }
+    if(d>34) continue;
+    var f=f0/d;
     var a0=p.a+ang*p.spd;
-    var px=Math.cos(a0)*p.r, pz=Math.sin(a0)*p.r, py=p.y+Math.sin(now*0.0004+p.a)*0.15;
-    var A=project(px,py,pz); if(!A) continue;
-    var a1=a0+p.len*1.1*(0.4+energy);
-    var B=project(Math.cos(a1)*p.r, py, Math.sin(a1)*p.r); if(!B) continue;
-    var alpha=Math.min(1, 1.15-(A.d/22)); if(alpha<=0.02) continue;
-    lw.strokeStyle = p.lm ? 'rgba(201,255,61,'+(alpha*0.95)+')' : 'rgba(244,243,239,'+(alpha*0.20)+')';
-    lw.lineWidth = Math.max(.35, Math.min(2.4, p.w*A.s/420));
-    lw.beginPath(); lw.moveTo(A.x,A.y); lw.lineTo(B.x,B.y); lw.stroke();
+    var x=Math.cos(a0)*p.r-camX, y=Math.sin(a0)*p.r-camY;
+    var a1=a0+p.len*(0.5+energy*1.4);
+    var x2=Math.cos(a1)*p.r-camX, y2=Math.sin(a1)*p.r-camY;
+    var sx=W/2+x*f, sy=H/2+y*f, sx2=W/2+x2*f, sy2=H/2+y2*f;
+    if((sx<-40&&sx2<-40)||(sx>W+40&&sx2>W+40)) continue;
+    var alpha=Math.min(1,(1.25-d/26))*canvasFade;
+    if(alpha<=0.02) continue;
+    cx.strokeStyle = p.lm ? 'rgba(201,255,61,'+(alpha*0.92)+')' : 'rgba(244,243,239,'+(alpha*0.26)+')';
+    cx.lineWidth = Math.max(.35, Math.min(3, p.w*f/380));
+    cx.beginPath(); cx.moveTo(sx,sy); cx.lineTo(sx2,sy2); cx.stroke();
   }
   requestAnimationFrame(drawScene);
 }
