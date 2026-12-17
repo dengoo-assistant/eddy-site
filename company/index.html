@@ -65,7 +65,8 @@ main{position:relative;z-index:3}
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 40px 42px;position:relative}
 .hero .kick{display:flex;justify-content:space-between;color:var(--dim);margin-bottom:auto;padding-top:96px}
 .wm{font-size:clamp(96px,21vw,340px);line-height:.78;letter-spacing:-.055em;font-weight:800;display:flex;align-items:flex-end;gap:.06em}
-.wm span{display:inline-block;will-change:transform}
+.wm span{display:inline-block;will-change:transform;opacity:0}
+.hero .tag,.hero .kick{opacity:0}
 .wm .dot{width:.14em;height:.14em;background:var(--lime);border-radius:50%;margin-bottom:.12em}
 .hero .tag{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:34px;border-top:1px solid var(--rule);padding-top:20px}
 .hero .tag p{font-size:clamp(16px,1.5vw,22px);line-height:1.35;max-width:30ch;letter-spacing:-.01em}
@@ -506,15 +507,18 @@ function drawScene(now){
     var f=f0/d;
     var a0=p.a+ang*p.spd;
     var x=Math.cos(a0)*p.r-camX, y=Math.sin(a0)*p.r-camY;
-    var a1=a0+p.len*(0.5+energy*1.4);
-    var x2=Math.cos(a1)*p.r-camX, y2=Math.sin(a1)*p.r-camY;
-    var sx=W/2+x*f, sy=H/2+y*f, sx2=W/2+x2*f, sy2=H/2+y2*f;
-    if((sx<-40&&sx2<-40)||(sx>W+40&&sx2>W+40)) continue;
     var alpha=Math.min(1,(1.25-d/26))*canvasFade;
     if(alpha<=0.02) continue;
-    cx.strokeStyle = p.lm ? 'rgba(201,255,61,'+(alpha*0.92)+')' : 'rgba(244,243,239,'+(alpha*0.26)+')';
-    cx.lineWidth = Math.max(.35, Math.min(3, p.w*f/380));
-    cx.beginPath(); cx.moveTo(sx,sy); cx.lineTo(sx2,sy2); cx.stroke();
+    var sweep=p.len*(0.55+energy*1.5);
+    cx.strokeStyle = p.lm ? 'rgba(201,255,61,'+(alpha*0.9)+')' : 'rgba(244,243,239,'+(alpha*0.24)+')';
+    cx.lineWidth = Math.max(.35, Math.min(2.2, p.w*f/420));
+    cx.beginPath();
+    for(var q=0;q<4;q++){
+      var aa=a0+sweep*(q/3);
+      var qx=W/2+(Math.cos(aa)*p.r-camX)*f, qy=H/2+(Math.sin(aa)*p.r-camY)*f;
+      q?cx.lineTo(qx,qy):cx.moveTo(qx,qy);
+    }
+    cx.stroke();
   }
   requestAnimationFrame(drawScene);
 }
