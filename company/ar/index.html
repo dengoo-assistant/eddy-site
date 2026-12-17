@@ -303,6 +303,12 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
 [dir="rtl"] .band span{direction:rtl}
 [dir="rtl"] .lang a+a{border-left:0;border-right:1px solid var(--rule)}
 @media(max-width:900px){[dir="rtl"] #ihint{left:18px;right:auto}}
+/* ---------- capture params: no effect without them ---------- */
+html.clean #hdr,html.clean main,html.clean footer,html.clean #ihint,
+html.clean #prog,html.clean #grain,html.clean #veil,html.clean #pre{display:none!important}
+html.clean,html.clean body{background:#000}
+html.clean #scene{opacity:1!important}
+#fpsbox{position:fixed;left:12px;bottom:12px;z-index:9999;font:600 12px/1 ui-monospace,monospace;color:#C9FF3D;background:rgba(0,0,0,.55);padding:7px 10px;border:1px solid rgba(201,255,61,.35);letter-spacing:.06em;pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.001s!important}
 }
@@ -503,6 +509,14 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
 var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var isM = innerWidth < 700;
 var FF = /[?&]ff=1/.test(location.search);   // QA: skip the opening
+/* capture params: spd (speed), e (fixed energy), den (streak count), clean (scene only), fps (readout) */
+function qnum(name){ var m=location.search.match(new RegExp('[?&]'+name+'=(-?[0-9]*\\.?[0-9]+)')); return m? parseFloat(m[1]) : null; }
+var SPD=qnum('spd'); if(!(SPD>0)) SPD=1;
+var EFIX=qnum('e');
+var DENV=qnum('den');
+var CAMV=qnum('cam');
+var CLEAN=/[?&]clean=1/.test(location.search);
+var SHOWFPS=/[?&]fps=1/.test(location.search);
 
 /* ---------------- preloader ---------------- */
 var pre=document.getElementById('pre'), pcv=document.getElementById('preCanvas'), pctx=pcv.getContext('2d');
@@ -550,7 +564,7 @@ var W=0,H=0,DPR=Math.min(1.6,devicePixelRatio||1);
 function rs(){W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
 rs();addEventListener('resize',function(){rs();});
 
-var COUNT = isM? 620 : 1600;
+var COUNT = (DENV && DENV>=50) ? Math.round(DENV) : (isM? 620 : 1600);
 var ST=[];
 var ZMIN=-24, ZMAX=6;
 function build(){
@@ -566,8 +580,11 @@ build();
 var camZ=16, camX=0, camY=0, ang=0, energy=0.12, targetE=0.12, sceneOn=false;
 var introT=0, introDone=false, INTRO=30, canvasFade=1, hold=false;
 
+var fpsBox=null, fpsN=0, fpsT0=0;
+if(SHOWFPS){ fpsBox=document.createElement('div'); fpsBox.id='fpsbox'; fpsBox.textContent='-- fps'; document.body.appendChild(fpsBox); fpsT0=performance.now(); }
 function drawScene(now){
   if(!sceneOn) return;
+  if(fpsBox){ fpsN++; if(now-fpsT0>500){ fpsBox.textContent=Math.round(fpsN*1000/(now-fpsT0))+' fps'; fpsN=0; fpsT0=now; } }
   var dt=Math.min(.05,(now-lastT)/1000); lastT=now;
   if(!introDone){
     if(reduce){ introT=INTRO; }
@@ -582,8 +599,10 @@ function drawScene(now){
   }
   canvasFade += (1-canvasFade)*Math.min(1,dt*2.0);
   energy += (targetE-energy)*Math.min(1,dt*(targetE>energy?3.6:2.0));
-  ang += dt*(0.10+energy*2.7);
-  camX=Math.sin(now*0.00013)*0.30; camY=Math.cos(now*0.00017)*0.20;
+  if(EFIX!==null) energy=Math.max(0,EFIX);
+  ang += dt*(0.10+energy*2.7)*SPD;
+  if(CAMV!==null){ camZ=CAMV; }
+  camX=Math.sin(now*0.00013*SPD)*0.30; camY=Math.cos(now*0.00017*SPD)*0.20;
 
   cx.clearRect(0,0,innerWidth,innerHeight);
   var f0=H*0.9;
@@ -599,7 +618,7 @@ function drawScene(now){
     var x=Math.cos(a0)*rr-camX, y=Math.sin(a0)*rr-camY;
     var alpha=Math.min(1,(1.25-d/26))*canvasFade;
     if(alpha<=0.02) continue;
-    var sweep=p.len*(0.55+energy*1.5);
+    var sweep=p.len*(0.55+energy*1.5)*SPD;
     cx.strokeStyle = p.lm ? 'rgba(201,255,61,'+(alpha*0.9)+')' : 'rgba(244,243,239,'+(alpha*0.24)+')';
     cx.lineWidth = Math.max(.35, Math.min(2.2, p.w*f/420));
     cx.beginPath();
@@ -618,6 +637,7 @@ var ihint=document.getElementById('ihint');
 function startScene(){
   if(sceneOn) return;
   sceneOn=true; lastT=performance.now();
+  if(CLEAN){ document.documentElement.classList.add('clean'); }
   if(FF){ introT=INTRO; introDone=true; camZ=14.5; }
   requestAnimationFrame(drawScene);
   if(!FF && !introDone){ ihint.classList.add('on'); setTimeout(function(){ ihint.classList.remove('on'); }, 7000); }
