@@ -193,7 +193,12 @@ form{display:grid;gap:18px;margin-top:8px}
 button.submit{margin-top:16px;justify-self:start;background:var(--lime);color:var(--ink);border:0;padding:16px 30px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.16,1,.3,1)}
 button.submit:hover{transform:translateY(-2px)}
 button.submit span{position:relative;z-index:2}
-.formnote{margin-top:14px;color:var(--dim2);font-family:var(--mono);font-size:10px;letter-spacing:.1em;min-height:14px}
+.formnote{margin-top:14px;color:var(--dim2);font-family:var(--mono);font-size:10px;letter-spacing:.1em;min-height:14px;max-width:44ch}
+.formnote.ok{font-family:var(--sans);text-transform:none;letter-spacing:0;color:rgba(244,243,239,.82);font-size:13px;line-height:1.75;border-inline-start:2px solid var(--lime);padding-inline-start:12px}
+.mailto{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--lime);border-bottom:1px solid rgba(201,255,61,.4);padding-bottom:4px;margin:0 0 30px;transition:border-color .3s,color .3s}
+.mailto:hover{border-color:var(--lime);color:var(--paper)}
+.cinfo .row a,.fbot a{color:var(--paper);border-bottom:1px solid rgba(244,243,239,.25);transition:color .3s,border-color .3s}
+.cinfo .row a:hover,.fbot a:hover{color:var(--lime);border-color:var(--lime)}
 .cinfo{border-top:1px solid var(--rule)}
 .cinfo .row{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--rule);color:var(--dim);font-size:13px}
 .cinfo .row b{color:var(--paper);font-weight:400}
@@ -451,12 +456,13 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
     <div class="contact">
       <div>
         <div class="bigmail" data-a>قل لنا ما الذي تبنيه.<br>وسنقول لك كيف سنبنيه.</div>
+        <a class="mailto" href="mailto:eldengaawy@gmail.com">eldengaawy@gmail.com</a>
         <form id="form" novalidate>
           <div class="field" data-a><label for="f1">اسمك</label><input id="f1" name="name" autocomplete="name"></div>
           <div class="field" data-a><label for="f2">البريد الإلكتروني</label><input id="f2" name="email" type="email" autocomplete="email"></div>
           <div class="field" data-a><label for="f3">ما الذي تبنيه</label><textarea id="f3" name="brief" rows="2"></textarea></div>
           <button class="submit" type="submit" data-a><span>أرسل الفكرة</span></button>
-          <div class="formnote mono" id="fnote"></div>
+          <div class="formnote mono" id="fnote" role="status" aria-live="polite"></div>
         </form>
         <div class="next" data-a>
           <div class="nrow"><span class="nn mono">01</span><span>نقرأه ونرد خلال يوم عمل واحد.</span></div>
@@ -469,6 +475,7 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
           <div class="row"><span>الاستوديو</span><b>القاهرة / نعمل عالميًا</b></div>
           <div class="row"><span>المواعيد</span><b>الأحد–الخميس · UTC+2</b></div>
           <div class="row"><span>الرد</span><b>خلال يوم عمل واحد</b></div>
+          <div class="row"><span>البريد</span><b><a href="mailto:eldengaawy@gmail.com">eldengaawy@gmail.com</a></b></div>
           <div class="row"><span>نستقبل</span><b>منتجات ومنصّات وأنظمة</b></div>
           <div class="row"><span>اللغات</span><b>العربية · الإنجليزية</b></div>
         </div>
@@ -484,6 +491,7 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
     <div class="fbot mono">
       <span>eddy / شركة برمجيات · القاهرة</span>
       <span>منتجات · منصّات · بنية تحتية</span>
+      <span><a href="mailto:eldengaawy@gmail.com">eldengaawy@gmail.com</a></span>
       <span id="yr">—</span>
     </div>
   </footer>
@@ -775,13 +783,25 @@ var form=document.getElementById('form'), fnote=document.getElementById('fnote')
 document.querySelectorAll('.field input, .field textarea').forEach(function(inp){
   inp.addEventListener('input',function(){ inp.parentNode.classList.toggle('filled', !!inp.value); });
 });
+var MAIL='eldengaawy@gmail.com';
+var submitBtn=form.querySelector('button.submit');
+function briefText(n,m,b){ return 'موجز مشروع eddy\n\nالاسم: '+n+'\nالبريد: '+m+'\n\n'+b; }
+function briefHref(n,m,b){
+  return 'mailto:'+MAIL+'?subject='+encodeURIComponent('موجز مشروع - '+n)+
+    '&body='+encodeURIComponent(briefText(n,m,b));
+}
 form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var n=document.getElementById('f1').value.trim(), m=document.getElementById('f2').value.trim(), b=document.getElementById('f3').value.trim();
+  fnote.classList.remove('ok');
   if(!n||!m||!b){ fnote.textContent='الاسم والبريد وسطر عمّا تبنيه'; return; }
-  var brief='eddy / موجز مشروع\n\nالاسم: '+n+'\nالبريد: '+m+'\n\n'+b;
-  if(navigator.clipboard){ navigator.clipboard.writeText(brief).catch(function(){}); }
-  fnote.textContent='الفكرة جاهزة، ونُسخت إلى الحافظة';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){ fnote.textContent='البريد الإلكتروني شكله ناقص'; return; }
+  var href=briefHref(n,m,b);
+  if(navigator.clipboard){ navigator.clipboard.writeText(briefText(n,m,b)).catch(function(){}); }
+  var a=document.createElement('a'); a.href=href; a.rel='noopener'; a.click();
+  fnote.classList.add('ok');
+  fnote.textContent='المفروض برنامج البريد يفتح ومعاه الموجز جاهز للإرسال. لو ما اتفتحش، ابعت على '+MAIL+' ويوصلك لنفس المكان.';
+  if(submitBtn){ submitBtn.innerHTML='<span>افتح البريد تاني</span>'; }
   targetE=1.4; setTimeout(function(){ targetE=0.14; }, 700);
 });
 
