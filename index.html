@@ -243,13 +243,27 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   *{animation-duration:.001s!important;transition-duration:.001s!important}
 }
 </style>
+<link rel="stylesheet" href="build.css">
 </head>
 <body class="lock">
 
+<div id="grid"></div>
+<div id="wash"></div>
+<div id="hud">
+  <div><span class="n" id="hudn">00</span><span class="st" id="huds">grid</span></div>
+  <div class="track"><div class="fill" id="hudf"></div></div>
+  <div class="list" id="hudl">
+    <span data-s="0">grid</span><span data-s="1">wireframe</span><span data-s="2">code</span>
+    <span data-s="3">type</span><span data-s="4">colour</span><span data-s="5">motion</span>
+  </div>
+  <button id="skip" type="button">skip the build <i></i></button>
+</div>
+<div id="map"></div>
+<div id="cue"><span>scroll to build this page</span><i></i></div>
+
 <div id="pre">
-  <canvas id="preCanvas"></canvas>
   <div class="pwrap">
-    <div class="plabel mono">eddy / software company</div>
+    <div class="plabel mono">eddy / build · compiling the page</div>
     <div class="pbar"><div class="pfill" id="pfill"></div></div>
     <div class="pnum" id="pnum">000</div>
   </div>
@@ -270,21 +284,23 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
 <div id="ihint" class="mono">hold or scroll to enter</div>
 
 <main>
+  <div id="bz"><div id="bzp">
   <section class="hero" id="top">
-    <div class="kick mono"><span>software company</span><span>cairo / working worldwide</span></div>
-    <div class="wm" id="wm"><span>e</span><span>d</span><span>d</span><span>y</span><b class="dot"></b></div>
-    <div class="tag">
+    <div class="kick mono" data-build="hero.kicker" data-code='const kicker = { left: "software company",|  right: "cairo / working worldwide" }'><span>software company</span><span>cairo / working worldwide</span></div>
+    <div class="wm" id="wm" data-build="hero.wordmark" data-code='const wordmark = { glyphs: ["e","d","d","y"],|  size: "clamp(96px, 21vw, 340px)",|  tracking: "-0.055em" }'><span>e</span><span>d</span><span>d</span><span>y</span><b class="dot"></b></div>
+    <div class="tag" data-build="hero.claim" data-code='&lt;p&gt;We build the systems that hold|  when the current turns.&lt;/p&gt;'>
       <p>We build the systems that hold when the current turns.</p>
       <div class="r mono">products · platforms · infrastructure<br>one senior team, no handoff</div>
       <div class="scrollcue mono"><i></i><span>scroll</span></div>
     </div>
   </section>
+</div></div>
 
   <section class="sec" id="studio">
-    <div class="head mono"><span><span class="idx">01</span> / studio</span><span>who we are</span></div>
-    <div class="studio">
+    <div class="head mono" data-build="studio.head" data-code='&lt;SectionHead index={1} label="studio" /&gt;'><span><span class="idx">01</span> / studio</span><span>who we are</span></div>
+    <div class="studio" data-build="studio.body" data-code='&lt;Studio copy={3} facts={6} /&gt;'>
       <div>
-        <h2 class="words">A software company, <em>not an agency.</em></h2>
+        <h2 class="words" data-build="studio.h2" data-code='&lt;h2&gt;A software company, not an agency.&lt;/h2&gt;'>A software company, <em>not an agency.</em></h2>
         <div style="margin-top:40px" data-a>
           <p>eddy designs and engineers software: products people use, the platforms under them, and the infrastructure that keeps them standing.</p>
           <p>We take a brief and turn it into architecture, interface and running code. One team stays with the work from the first sketch to the last release, and after it.</p>
@@ -303,9 +319,9 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   </section>
 
   <section class="sec" id="capabilities">
-    <div class="head mono"><span><span class="idx">02</span> / capabilities</span><span>what we build</span></div>
-    <h2 class="words" style="margin-bottom:56px">Five things, done <em>properly.</em></h2>
-    <div class="caps">
+    <div class="head mono" data-build="caps.head" data-code='&lt;SectionHead index={2} label="capabilities" /&gt;'><span><span class="idx">02</span> / capabilities</span><span>what we build</span></div>
+    <h2 class="words" style="margin-bottom:56px" data-build="caps.h2" data-code='&lt;h2&gt;Five things, done properly.&lt;/h2&gt;'>Five things, done <em>properly.</em></h2>
+    <div class="caps" data-build="caps.body" data-code='capabilities.map(c =&gt; &lt;Capability /&gt;)'>
       <div class="cap" data-a><div class="n">01</div><h3>Product engineering</h3><p>Web and mobile products taken from first sketch to production, with the interface and the logic designed together.</p><ul><li>web apps</li><li>mobile</li><li>design systems</li></ul></div>
       <div class="cap" data-a><div class="n">02</div><h3>Platform &amp; API</h3><p>Service design, data models, authentication, billing and the integrations that make a product a platform.</p><ul><li>api design</li><li>data models</li><li>integrations</li></ul></div>
       <div class="cap" data-a><div class="n">03</div><h3>Infrastructure</h3><p>Deployment, observability and performance work, so the thing keeps running when real traffic arrives.</p><ul><li>ci / cd</li><li>monitoring</li><li>cost</li></ul></div>
@@ -317,9 +333,9 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   <div class="band"><div class="tr" id="tr1"></div></div>
 
   <section class="sec" id="work">
-    <div class="head mono"><span><span class="idx">03</span> / selected work</span><span>three of</span></div>
-    <h2 class="words" style="margin-bottom:52px">Built with teams who <em>ship.</em></h2>
-    <div class="work">
+    <div class="head mono" data-build="work.head" data-code='&lt;SectionHead index={3} label="selected work" /&gt;'><span><span class="idx">03</span> / selected work</span><span>three of</span></div>
+    <h2 class="words" style="margin-bottom:52px" data-build="work.h2" data-code='&lt;h2&gt;Built with teams who ship.&lt;/h2&gt;'>Built with teams who <em>ship.</em></h2>
+    <div class="work" data-build="work.body" data-code='projects.map(p =&gt; &lt;Project /&gt;)'>
       <div class="proj" data-a><div class="n">a</div><div class="nm">DTWO</div><div class="meta"><b>Product engineering and platform</b>Product surface, data model and the services behind it, built as one piece of software.</div><div class="sweep"></div><div class="mark">product · platform</div></div>
       <div class="proj" data-a><div class="n">b</div><div class="nm">Al-Munayyar</div><div class="meta"><b>Brand system and web build</b>Identity, type and the site that carries it, designed and engineered together.</div><div class="sweep"></div><div class="mark">identity · web</div></div>
       <div class="proj" data-a><div class="n">c</div><div class="nm">Hadouta</div><div class="meta"><b>Platform and product build</b>Product, platform and the working interface as one system, shipped and held.</div><div class="sweep"></div><div class="mark">platform · product</div></div>
@@ -327,9 +343,9 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   </section>
 
   <section class="sec" id="process">
-    <div class="head mono"><span><span class="idx">04</span> / process</span><span>how it runs</span></div>
-    <h2 class="words" style="margin-bottom:56px">Scope, architecture, then <em>code.</em></h2>
-    <div class="proc">
+    <div class="head mono" data-build="proc.head" data-code='&lt;SectionHead index={4} label="process" /&gt;'><span><span class="idx">04</span> / process</span><span>how it runs</span></div>
+    <h2 class="words" style="margin-bottom:56px" data-build="proc.h2" data-code='&lt;h2&gt;Scope, architecture, then code.&lt;/h2&gt;'>Scope, architecture, then <em>code.</em></h2>
+    <div class="proc" data-build="proc.body" data-code='steps.map(s =&gt; &lt;Step /&gt;)'>
       <div class="rail0"></div><div class="pline" id="pline"></div>
       <div class="step" data-a><div class="tick"></div><div class="sn">01</div><h4>Scope and constraints</h4><p>What the thing has to do, what it must not do, and the limits it lives inside, written down before anything is built.</p></div>
       <div class="step" data-a><div class="tick"></div><div class="sn">02</div><h4>Architecture</h4><p>The shape of the system: data, services, interfaces, and the decisions that are expensive to change later.</p></div>
@@ -339,8 +355,8 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   </section>
 
   <section class="sec" id="stack">
-    <div class="head mono"><span><span class="idx">05</span> / stack</span><span>what we work in</span></div>
-    <div class="stackwrap">
+    <div class="head mono" data-build="stack.head" data-code='&lt;SectionHead index={5} label="stack" /&gt;'><span><span class="idx">05</span> / stack</span><span>what we work in</span></div>
+    <div class="stackwrap" data-build="stack.body" data-code='stack.map(g =&gt; &lt;TagGroup /&gt;)'>
       <div class="sgroup" data-a><h5>languages</h5><div class="tags"><span>typescript</span><span>javascript</span><span>python</span><span>sql</span><span>swift</span><span>dart</span></div></div>
       <div class="sgroup" data-a><h5>interface</h5><div class="tags"><span>react</span><span>next</span><span>svelte</span><span>three.js</span><span>webgl</span><span>gsap</span><span>css</span></div></div>
       <div class="sgroup" data-a><h5>server &amp; data</h5><div class="tags"><span>node</span><span>fastify</span><span>postgres</span><span>redis</span><span>prisma</span><span>graphql</span><span>rest</span></div></div>
@@ -349,11 +365,11 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   </section>
 
   <section class="sec" id="why">
-    <div class="head mono"><span><span class="idx">06</span> / why eddy</span><span>against the alternatives</span></div>
-    <h2 class="words" style="margin-bottom:26px">There are three ways to get software <em>made.</em></h2>
+    <div class="head mono" data-build="why.head" data-code='&lt;SectionHead index={6} label="why eddy" /&gt;'><span><span class="idx">06</span> / why eddy</span><span>against the alternatives</span></div>
+    <h2 class="words" style="margin-bottom:26px" data-build="why.h2" data-code='&lt;h2&gt;Three ways to get software made.&lt;/h2&gt;'>There are three ways to get software <em>made.</em></h2>
     <p class="whylede" data-a>Each one solves something and costs something else. We built eddy around the cost we kept meeting.</p>
 
-    <div class="cmp">
+    <div class="cmp" data-build="why.cmp" data-code='options.map(o =&gt; &lt;ComparisonRow /&gt;)'>
       <div class="cmprow head-row mono"><span>the option</span><span>what you get</span><span>what it costs you</span></div>
 
       <div class="cmprow" data-a>
@@ -388,8 +404,8 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   </section>
 
   <section class="sec" id="contact">
-    <div class="head mono"><span><span class="idx">07</span> / contact</span><span>start a project</span></div>
-    <div class="contact">
+    <div class="head mono" data-build="contact.head" data-code='&lt;SectionHead index={7} label="contact" /&gt;'><span><span class="idx">07</span> / contact</span><span>start a project</span></div>
+    <div class="contact" data-build="contact.body" data-code='&lt;Contact form={true} /&gt;'>
       <div>
         <div class="bigmail" data-a>Tell us what you are building.<br>We will tell you how we would build it.</div>
         <form id="form" novalidate>
@@ -420,6 +436,15 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
     </div>
   </section>
 
+  <div class="built" id="built">
+    <div class="bline">This page was built the way we build software: <b>a grid, a wireframe, code, then the thing itself.</b></div>
+    <div class="bmeta">
+      <span>eddy / build complete</span>
+      <span>six stages · one team · no handoff</span>
+    </div>
+    <button class="replay" id="replay" type="button"><i></i>rebuild this page</button>
+  </div>
+
   <footer>
     <div class="fwm">eddy</div>
     <div class="fbot mono">
@@ -430,305 +455,7 @@ footer{position:relative;padding:70px 40px 30px;border-top:1px solid var(--rule)
   </footer>
 </main>
 
-<script>
-(function(){
-"use strict";
-var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-var isM = innerWidth < 700;
-var FF = /[?&]ff=1/.test(location.search);   // QA: skip the opening
-
-/* ---------------- preloader ---------------- */
-var pre=document.getElementById('pre'), pcv=document.getElementById('preCanvas'), pctx=pcv.getContext('2d');
-var pfill=document.getElementById('pfill'), pnum=document.getElementById('pnum');
-var pw=0,ph=0,pd=Math.min(2,devicePixelRatio||1);
-function ps(){pw=pcv.width=innerWidth*pd;ph=pcv.height=innerHeight*pd;pctx.setTransform(pd,0,0,pd,0,0);}
-ps();addEventListener('resize',ps);
-var pp=[];for(var i=0;i<(isM?220:460);i++){pp.push({a:Math.random()*6.2832,r:Math.pow(Math.random(),.6)*Math.min(innerWidth,innerHeight)*.62,l:.3+Math.random()*1.4,lm:Math.random()<.07,w:Math.random()<.1?1.2:.6});}
-var pAng=0,pLast=performance.now(),pRun=true,pv=0;
-function preFrame(now){
-  if(!pRun)return;
-  var dt=Math.min(.05,(now-pLast)/1000);pLast=now;
-  pAng+=dt*(1.4+pv*3.2);
-  var t=(now-pStart)/1000, sc=.55+.45*Math.min(1,t/2.2), op=Math.min(1,t/.5);
-  pctx.clearRect(0,0,innerWidth,innerHeight);
-  for(var i=0;i<pp.length;i++){var p=pp[i],rr=p.r*sc,a0=p.a+pAng*(1.3-.4*Math.min(1,p.r/400));
-    pctx.beginPath();
-    for(var s=0;s<=12;s++){var th=a0+p.l*(s/12)*1.1,r=rr*(1+.08*(s/12)),x=innerWidth/2+Math.cos(th)*r,y=innerHeight/2+Math.sin(th)*r;s?pctx.lineTo(x,y):pctx.moveTo(x,y);}
-    pctx.strokeStyle=p.lm?'rgba(201,255,61,'+(.9*op)+')':'rgba(244,243,239,'+(.15*op)+')';pctx.lineWidth=p.w;pctx.stroke();}
-  requestAnimationFrame(preFrame);
-}
-var pStart=performance.now();
-requestAnimationFrame(preFrame);
-var prog=0, done=false;
-function setProg(v){prog=Math.min(1,v);pfill.style.transform='scaleX('+prog.toFixed(3)+')';pnum.textContent=('00'+Math.round(prog*100)).slice(-3);}
-setProg(0.02);
-var tick=setInterval(function(){ if(!done) setProg(prog + (0.92-prog)*0.12 + 0.006); },90);
-function finishPre(){
-  if(done)return; done=true; clearInterval(tick); setProg(1);
-  setTimeout(function(){
-    pre.classList.add('done'); pRun=false;
-    document.body.classList.remove('lock');
-    setTimeout(function(){ pre.style.display='none'; }, 900);
-    startScene();
-  }, 380);
-}
-Promise.race([
-  Promise.all([document.fonts?document.fonts.ready:Promise.resolve(), new Promise(function(r){setTimeout(r,1400);})]),
-  new Promise(function(r){setTimeout(r,2600);})
-]).then(finishPre);
-
-/* ---------------- main scene ---------------- */
-var cv=document.getElementById('cv'), cx=cv.getContext('2d');
-var W=0,H=0,DPR=Math.min(1.6,devicePixelRatio||1);
-function rs(){W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
-rs();addEventListener('resize',function(){rs();});
-
-var COUNT = isM? 620 : 1600;
-var ST=[];
-var ZMIN=-24, ZMAX=6;
-function build(){
-  ST=[];
-  for(var i=0;i<COUNT;i++){
-    ST.push({a:Math.random()*6.2832, r:0.30+Math.pow(Math.random(),.62)*3.3,
-      z:ZMIN+Math.random()*(ZMAX-ZMIN), len:.20+Math.random()*.85,
-      lm:Math.random()<.06, w:.5+Math.random()*.9, spd:.75+.8/(0.7+Math.random()*3)});
-  }
-}
-build();
-
-var camZ=16, camX=0, camY=0, ang=0, energy=0.12, targetE=0.12, sceneOn=false;
-var introT=0, introDone=false, INTRO=30, canvasFade=1, hold=false;
-
-function drawScene(now){
-  if(!sceneOn) return;
-  var dt=Math.min(.05,(now-lastT)/1000); lastT=now;
-  if(!introDone){
-    if(reduce){ introT=INTRO; }
-    else introT+=dt;
-    var t=introT;
-    if(t<8){ camZ=16-6*(t/8); targetE=.30+.30*(t/8); }
-    else if(t<19){ var k=(t-8)/11; camZ=10-8*(k*k*(3-2*k)); targetE=.6+1.0*k; }
-    else if(t<24){ var k2=(t-19)/5; camZ=2-10*(k2*k2); targetE=1.9; }
-    else { introDone=true; camZ=14.5; targetE=.15; canvasFade=0; }
-  } else {
-    camZ += (14.5-camZ)*Math.min(1,dt*2.4);
-  }
-  canvasFade += (1-canvasFade)*Math.min(1,dt*2.0);
-  energy += (targetE-energy)*Math.min(1,dt*(targetE>energy?3.6:2.0));
-  ang += dt*(0.10+energy*2.7);
-  camX=Math.sin(now*0.00013)*0.30; camY=Math.cos(now*0.00017)*0.20;
-
-  cx.clearRect(0,0,innerWidth,innerHeight);
-  var f0=H*0.9;
-  for(var i=0;i<ST.length;i++){
-    var p=ST[i];
-    var d=camZ-p.z;
-    if(d<0.28){ p.z=ZMIN+Math.random()*(ZMAX-ZMIN); d=camZ-p.z; if(d<0.28) continue; }
-    if(d>34) continue;
-    var f=f0/d;
-    var funnel=0.42+0.58*((p.z-ZMIN)/(ZMAX-ZMIN));
-    var rr=p.r*funnel;
-    var a0=p.a+ang*p.spd;
-    var x=Math.cos(a0)*rr-camX, y=Math.sin(a0)*rr-camY;
-    var alpha=Math.min(1,(1.25-d/26))*canvasFade;
-    if(alpha<=0.02) continue;
-    var sweep=p.len*(0.55+energy*1.5);
-    cx.strokeStyle = p.lm ? 'rgba(201,255,61,'+(alpha*0.9)+')' : 'rgba(244,243,239,'+(alpha*0.24)+')';
-    cx.lineWidth = Math.max(.35, Math.min(2.2, p.w*f/420));
-    cx.beginPath();
-    for(var q=0;q<4;q++){
-      var aa=a0+sweep*(q/3);
-      var qx=W/2+(Math.cos(aa)*rr-camX)*f, qy=H/2+(Math.sin(aa)*rr-camY)*f;
-      q?cx.lineTo(qx,qy):cx.moveTo(qx,qy);
-    }
-    cx.stroke();
-  }
-  requestAnimationFrame(drawScene);
-}
-var lastT=performance.now();
-
-var ihint=document.getElementById('ihint');
-function startScene(){
-  if(sceneOn) return;
-  sceneOn=true; lastT=performance.now();
-  if(FF){ introT=INTRO; introDone=true; camZ=14.5; }
-  requestAnimationFrame(drawScene);
-  if(!FF && !introDone){ ihint.classList.add('on'); setTimeout(function(){ ihint.classList.remove('on'); }, 7000); }
-  if(FF){ heroIn(); }
-  else setTimeout(heroIn, INTRO*1000-2400);
-  if(!FF && sessionStorage.getItem('eddySeen')){ introT=INTRO; introDone=true; camZ=14.5; heroIn(); }
-}
-
-/* ---------------- interaction: calm until hold / scroll ---------------- */
-function press(){ hold=true; targetE = introDone? 1.25 : 2.2; if(!introDone){ introT=Math.max(introT, 20); } }
-function release(){ hold=false; targetE = introDone? 0.14 : 0.5; }
-function skipIntro(){ if(!introDone){ introT=Math.max(introT, 27.6); } }
-['pointerdown','touchstart'].forEach(function(e){ addEventListener(e, function(){ skipIntro(); press(); }, {passive:true}); });
-['pointerup','pointercancel','pointerleave'].forEach(function(e){ addEventListener(e, release, {passive:true}); });
-addEventListener('wheel', function(){ skipIntro(); if(!hold){ targetE=Math.min(1.1, targetE+0.55); setTimeout(function(){ if(!hold&&introDone) targetE=0.14; },420); } }, {passive:true});
-
-/* ---------------- hero entrance ---------------- */
-var wm=document.getElementById('wm');
-function heroIn(){
-  if(heroIn.done)return; heroIn.done=true;
-  try{sessionStorage.setItem('eddySeen','1');}catch(e){}
-  if(ihint) ihint.classList.remove('on');
-  var spans=wm.querySelectorAll('span');
-  for(var i=0;i<spans.length;i++){
-    (function(s,i){
-      s.style.transition='transform 1.3s cubic-bezier(.16,1,.3,1) '+(i*95)+'ms, opacity .9s '+(i*95)+'ms';
-      s.style.transform='translateY(120%)'; s.style.opacity='0';
-      requestAnimationFrame(function(){ setTimeout(function(){ s.style.transform='none'; s.style.opacity='1'; }, 30); });
-    })(spans[i],i);
-  }
-  var dot=wm.querySelector('.dot');
-  dot.style.transition='transform 1s cubic-bezier(.16,1,.3,1) 420ms, opacity .6s 420ms'; dot.style.transform='scale(0)'; dot.style.opacity='1';
-  setTimeout(function(){ dot.style.transform='none'; }, 60);
-  document.querySelectorAll('.hero .tag, .hero .kick').forEach(function(el,i){
-    el.style.transition='opacity 1s cubic-bezier(.16,1,.3,1) '+(300+i*160)+'ms, transform 1s cubic-bezier(.16,1,.3,1) '+(300+i*160)+'ms';
-    el.style.opacity='0'; el.style.transform='translateY(20px)';
-    setTimeout(function(){ el.style.opacity='1'; el.style.transform='none'; }, 80);
-  });
-}
-
-/* ---------------- reveal system ---------------- */
-function splitWords(el){
-  var html=el.innerHTML; var out='',tmp=document.createElement('div');
-  // wrap each word, keeping <em> spans intact
-  var parts=html.split(/(<em>[\s\S]*?<\/em>)/g);
-  parts.forEach(function(seg){
-    if(!seg)return;
-    if(seg.indexOf('<em>')===0){ out+=seg.replace(/^<em>([\s\S]*)<\/em>$/,function(m,txt){
-        return '<span><i><em>'+txt+'</em></i></span>'; }); return; }
-    seg.split(/(\s+)/).forEach(function(w){
-      if(!w)return;
-      if(/^\s+$/.test(w)){ out+=w; }
-      else out+='<span><i>'+w+'</i></span>';
-    });
-  });
-  tmp.innerHTML=out; el.innerHTML=tmp.innerHTML; el.classList.add('words');
-}
-document.querySelectorAll('h2.words').forEach(splitWords);
-var io=new IntersectionObserver(function(es){
-  es.forEach(function(e){
-    if(e.isIntersecting){
-      var el=e.target;
-      if(el.classList.contains('words')){ el.classList.add('in'); }
-      else { el.classList.add('in'); }
-      io.unobserve(el);
-    }
-  });
-},{threshold:.14,rootMargin:'0px 0px -8% 0px'});
-document.querySelectorAll('[data-a],h2.words').forEach(function(el,i){
-  if(el.classList.contains('words')){ el.style.transitionDelay='0ms'; }
-  io.observe(el);
-});
-// stagger within groups
-['.caps','.work','.proc','.why','.stackwrap','.cinfo'].forEach(function(sel){
-  var g=document.querySelector(sel); if(!g)return;
-  [].slice.call(g.children).forEach(function(c,i){ if(c.hasAttribute('data-a')) c.style.transitionDelay=(i*90)+'ms'; });
-});
-document.querySelectorAll('form .field, form .submit').forEach(function(f,i){ f.style.transitionDelay=(i*80)+'ms'; });
-
-/* ---------------- process line + ticks ---------------- */
-var proc=document.querySelector('.proc'), pline=document.getElementById('pline');
-new IntersectionObserver(function(es){
-  es.forEach(function(e){
-    if(e.isIntersecting){
-      pline.style.width='100%';
-      document.querySelectorAll('.step').forEach(function(s,i){ setTimeout(function(){ s.classList.add('on'); }, 260+i*230); });
-    }
-  });
-},{threshold:.35}).observe(proc);
-
-/* ---------------- marquee ---------------- */
-var tr=document.getElementById('tr1');
-var items=['eddy','products','platforms','infrastructure','cairo','software company','interface','applied systems'];
-var html=''; for(var k=0;k<3;k++){ items.forEach(function(w){ html+='<span>'+w+'<i></i></span>'; }); }
-tr.innerHTML=html;
-var mx=0, mlast=performance.now();
-function marquee(now){
-  var dt=Math.min(.05,(now-mlast)/1000); mlast=now;
-  mx -= dt*(38 + energy*160);
-  var w=tr.scrollWidth/3; if(w>0 && -mx>w) mx+=w;
-  tr.style.transform='translateX('+mx+'px)';
-  requestAnimationFrame(marquee);
-}
-requestAnimationFrame(marquee);
-
-/* ---------------- rail + header + parallax ---------------- */
-var rail=document.getElementById('rail');
-var secs=[].slice.call(document.querySelectorAll('section.sec'));
-var labels=['studio','capabilities','work','process','stack','why','contact'];
-labels.forEach(function(l,i){ var b=document.createElement('b'); b.textContent=('0'+(i+1)).slice(-2)+' '+l; rail.appendChild(b); });
-var railItems=[].slice.call(rail.children);
-var hdr=document.getElementById('hdr');
-var heroEl=document.querySelector('.hero');
-var studioEl=document.getElementById('studio');
-var secind=document.getElementById('secind');
-var sceneEl=document.getElementById('scene');
-function onScroll(){
-  var y=scrollY;
-  sceneEl.classList.toggle('dim', y>innerHeight*0.55);
-  var pr=document.getElementById('prog');
-  var max=document.body.scrollHeight-innerHeight;
-  pr.style.transform='scaleX('+(max>0?Math.min(1,y/max):0)+')';
-  hdr.classList.toggle('solid', y>innerHeight*0.6);
-  var best=-1;
-  secs.forEach(function(s,i){ if(s.getBoundingClientRect().top < innerHeight*0.45) best=i; });
-  if(secind) secind.textContent = best<0 ? '00 / intro' : ('0'+(best+1)).slice(-2)+' '+labels[best];
-  // hero wordmark parallax
-  if(!reduce && y<innerHeight){
-    var p=y/innerHeight;
-    wm.style.transform='translateY('+(p*90)+'px) scale('+(1-p*0.08)+')';
-    wm.style.opacity=String(Math.max(0,1-p*1.25));
-  }
-}
-addEventListener('scroll', onScroll, {passive:true});
-onScroll();
-
-
-/* counters on section indices */
-[].slice.call(document.querySelectorAll('.idx')).forEach(function(el){
-  var target=parseInt(el.textContent,10)||0; el.textContent='00';
-  new IntersectionObserver(function(es,ob){
-    es.forEach(function(e){ if(!e.isIntersecting)return; ob.disconnect();
-      var t0=performance.now();
-      (function run(n){ var p=Math.min(1,(n-t0)/900); var v=Math.round(target*(1-Math.pow(1-p,3)));
-        el.textContent=('0'+v).slice(-2); if(p<1) requestAnimationFrame(run); })(t0);
-    });
-  },{threshold:.4}).observe(el);
-});
-
-/* ---------------- clock ---------------- */
-var clock=document.getElementById('clock');
-function tickClock(){
-  try{
-    var d=new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-    clock.textContent=d+' utc+2';
-  }catch(e){ clock.textContent='utc+2'; }
-}
-tickClock(); setInterval(tickClock,1000);
-document.getElementById('yr').textContent=new Date().getFullYear();
-
-/* ---------------- form ---------------- */
-var form=document.getElementById('form'), fnote=document.getElementById('fnote');
-document.querySelectorAll('.field input, .field textarea').forEach(function(inp){
-  inp.addEventListener('input',function(){ inp.parentNode.classList.toggle('filled', !!inp.value); });
-});
-form.addEventListener('submit',function(ev){
-  ev.preventDefault();
-  var n=document.getElementById('f1').value.trim(), m=document.getElementById('f2').value.trim(), b=document.getElementById('f3').value.trim();
-  if(!n||!m||!b){ fnote.textContent='name, email and a line about the build'; return; }
-  var brief='eddy / project brief\n\nname: '+n+'\nemail: '+m+'\n\n'+b;
-  if(navigator.clipboard){ navigator.clipboard.writeText(brief).catch(function(){}); }
-  fnote.textContent='brief ready, copied to your clipboard';
-  targetE=1.4; setTimeout(function(){ targetE=0.14; }, 700);
-});
-
-/* ---------------- misc ---------------- */
-addEventListener('visibilitychange',function(){ if(document.hidden){ sceneOn=false; } else if(!sceneOn && document.getElementById('pre').style.display==='none'){ sceneOn=true; lastT=performance.now(); requestAnimationFrame(drawScene);} });
-})();
-</script>
+<script src="site.js"></script>
+<script src="build.js"></script>
 </body>
 </html>
